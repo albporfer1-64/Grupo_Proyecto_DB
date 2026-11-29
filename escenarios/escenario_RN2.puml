@@ -31,14 +31,14 @@ object "marta : Benefactor" as marta {
   individuo = true
   numCuenta = 1000200030
 }
-object "pedro : Benefactor" as pedro {
-  nombre = "Pedro"
-  apellidos = "Sánchez"
+object "miguel : Benefactor" as miguel {
+  nombre = "Miguel"
+  apellidos = "Torres Herrera"
   fechaNacimiento = "1976-12-01"
   NIF = "99887766Z"
   telefono = 699888777
   horasPosiblesLlamadas = "10:00-14:00"
-  correo = "pedro@email.com"
+  correo = "miguel@email.com"
   individuo = true
   numCuenta = 9988776655
 }
@@ -63,7 +63,7 @@ cHist -- mamadou : histórico (VÁLIDO)
 marta -- cVig
 cVig -- mamadou : único vigente (VÁLIDO)
 
-pedro -[#red,dashed]- cDup
+miguel -[#red,dashed]- cDup
 cDup -[#red,dashed]- mamadou : RECHAZADO (RN02)
 
 note "VIOLACIÓN RN02:\nYa existe un contrato vigente\n(cVigente con Marta López).\nNo se permiten dos contratos activos." as NRN2
