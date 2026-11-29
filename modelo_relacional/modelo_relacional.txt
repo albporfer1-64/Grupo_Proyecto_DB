@@ -105,8 +105,8 @@ Nivel 5_final:
             PK(OID), FK(OID_P)/Proyecto, FK(OID_AP)/ActividadProyecto
 
     Aportacion_B:
-        Aportacion_B(OID, cantidad, fecha, OID_P, OID_B)
-            PK(OID), FK(OID_P)/Proyecto, FK(OID_B)/Benefactor 
+        Aportacion_B(OID, cantidad, fecha, OID_P, OID_Be)
+            PK(OID), FK(OID_P)/Proyecto, FK(OID_Be)/Benefactor 
 
     Pago:
         Pago(OID, cantidad, fecha, OID_Be)

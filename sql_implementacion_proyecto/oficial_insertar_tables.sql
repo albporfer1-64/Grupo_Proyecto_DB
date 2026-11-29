@@ -273,7 +273,7 @@ INSERT INTO ContieneAActividadesProyecto (OID, OID_P, OID_AP) VALUES
 (1406, 1104, 1306),
 (1407, 1105, 1307);
 
-INSERT INTO Aportacion_B (OID, cantidad, fecha, OID_P, OID_B) VALUES
+INSERT INTO Aportacion_B (OID, cantidad, fecha, OID_P, OID_Be) VALUES
 (1501, 5000.00, '2026-01-20', 1101, 8),
 (1502, 1200.00, '2026-02-10', 1101, 7),
 (1503, 2500.00, '2026-03-05', 1102, 8),
