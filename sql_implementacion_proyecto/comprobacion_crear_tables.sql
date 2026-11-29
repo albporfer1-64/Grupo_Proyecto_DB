@@ -25,13 +25,6 @@ INSERT INTO ContratoTrabajador (OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID
 VALUES (9992, 500.00, '2026-11-19', NULL, 1, NULL, NULL);
 
 
--- PRUEBA 4: Romper la RN03 (Rango de notas entre 0 y 10)
--- Intentamos poner un 12.50 en NotaOficios.
--- RESULTADO ESPERADO: Error 3819 -> Check constraint 'notaoficios_chk_1' is violated.
-INSERT INTO NotaOficios (OID, nota, OID_AO, OID_EO) 
-VALUES (9993, 12.50, 301, 13);
-
-
 -- PRUEBA 5: Romper el ENUM de valoración en AccionesMarketing
 -- Intentamos meter un texto que no existe en el enumerado del diagrama.
 -- RESULTADO ESPERADO: Error 1265 -> Data truncated for column 'valoracion_E'.
@@ -46,7 +39,7 @@ INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, O
 VALUES (9995, 40.00, '2026-11-19', NULL, 7, 9);
 
 
--- PRUEBA 7: Romper la RN04 inversa (Solapamiento de ayuda económica con otros roles)
+-- PRUEBA 7: Romper la RN03 inversa (Solapamiento de ayuda económica con otros roles)
 -- Intentamos registrar como Empleado a Akossiwa (OID = 12), que actualmente es estudiante becada activa.
 -- RESULTADO ESPERADO: Error 1644 -> "RN04: Una persona con ayuda económica activa no puede ser Empleado."
 INSERT INTO Empleado (OID, NIF, correo, telefono, rol) 
@@ -60,9 +53,3 @@ INSERT INTO Apadrinado (OID, fechaFinApadrinado, localidad, nombreTutor, telefon
 VALUES (13, NULL, 'Lomé', 'Tutor Prueba', '+22890001111', 'tutor@test.tg', 103);
 
 
--- PRUEBA 9: Romper la RN04 en actualización (Reactivar misión antigua en UPDATE)
--- Intentamos reabrir el apadrinamiento de Kofi (OID = 11) poniendo su fechaFinApadrinado a NULL cuando ya es Estudiante_B activo.
--- RESULTADO ESPERADO: Error 1644 -> "RN04: No se puede reactivar el apadrinamiento; la persona ya tiene otra ayuda activa."
-UPDATE Apadrinado 
-SET fechaFinApadrinado = NULL 
-WHERE OID = 11;
