@@ -284,7 +284,7 @@ CREATE TABLE Aportacion_B (
     OID_P INT,
     OID_B INT,
     FOREIGN KEY (OID_P) REFERENCES Proyecto(OID),
-    FOREIGN KEY (OID_B) REFERENCES Benefactor(OID)
+    FOREIGN KEY (OID_Be) REFERENCES Benefactor(OID)
 );
 
 CREATE TABLE Pago (
