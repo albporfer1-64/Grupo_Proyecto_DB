@@ -282,9 +282,9 @@ CREATE TABLE Aportacion_B (
     cantidad DECIMAL(10, 2),
     fecha DATE,
     OID_P INT,
-    OID_B INT,
+    OID_Be INT,
     FOREIGN KEY (OID_P) REFERENCES Proyecto(OID),
-    FOREIGN KEY (OID_B) REFERENCES Benefactor(OID)
+    FOREIGN KEY (OID_Be) REFERENCES Benefactor(OID)
 );
 
 CREATE TABLE Pago (
