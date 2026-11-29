@@ -3,7 +3,7 @@
 -- Orden de ejecución:
 --   1. Tablas y triggers
 --   2. funciones_procedimientos_2.sql
---   3. vistas_consultas.sql (14 vistas V_C* + 4 vistas V_Benefactor_*)
+--   3. consultas.sql (14 vistas V_C* + 4 vistas V_Benefactor_*)
 --   4. usuarios.sql (este archivo, conectado como root)
 -- =========================================================================
 
