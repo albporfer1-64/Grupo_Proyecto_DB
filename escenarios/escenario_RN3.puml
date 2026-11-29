@@ -1,0 +1,60 @@
+@startuml
+object "lauraEmp : Empleado" as lauraEmp {
+  nombre = "Laura"
+  apellidos = "Gómez"
+  fechaNacimiento = "1992-11-03"
+  NIF = "87654321B"
+  correo = "laura.gomez@atachiarare.es"
+  telefono = 611223344
+  rol = "Marketing"
+}
+object "lauraBen : Benefactor" as lauraBen {
+  nombre = "Laura"
+  apellidos = "Gómez"
+  fechaNacimiento = "1992-11-03"
+  NIF = "87654321B"
+  telefono = 611223344
+  horasPosiblesLlamadas = "18:00-20:00"
+  correo = "laura.gomez@atachiarare.es"
+  individuo = true
+  numCuenta = 7700112233
+}
+
+object "komlaEstO : Estudiante_O" as komlaEstO {
+  nombre = "Komla"
+  apellidos = "Tossou"
+  fechaNacimiento = "2006-05-12"
+  correo = "komla@alumnos.tg"
+  telefono = 228661122
+  fecha_inicio = "2025-09-01"
+  fecha_fin = NULL
+}
+object "komlaTrab : Trabajador" as komlaTrab #FFDDDD {
+  nombre = "Komla"
+  apellidos = "Tossou"
+  fechaNacimiento = "2006-05-12"
+  NIF = "TG554433"
+  correo = "komla@escuela.tg"
+  telefono = 228661122
+  rol = "Auxiliar"
+}
+object "komlaEstB : Estudiante_B" as komlaEstB #FFDDDD {
+  nombre = "Komla"
+  apellidos = "Tossou"
+  fechaNacimiento = "2006-05-12"
+  correo = "komla@univ.tg"
+  telefono = 228661122
+  QueEstudia = "Electrónica"
+  destino = "Instituto Lomé"
+  fecha_inicio = "2026-09-01"
+  fecha_fin = NULL
+}
+
+lauraEmp -- lauraBen : misma Persona\n(VÁLIDO: sin ayuda económica)
+
+komlaEstO -[#red,dashed]- komlaTrab : RECHAZADO (RN03)
+komlaEstO -[#red,dashed]- komlaEstB : RECHAZADO (RN03)
+
+note "VIOLACIÓN RN03:\nKomla recibe ayuda activa\ncomo Estudiante_O (fecha_fin = NULL).\nNo puede pertenecer a otra subclase de Persona." as NRN3
+NRN3 .. komlaEstO
+@enduml

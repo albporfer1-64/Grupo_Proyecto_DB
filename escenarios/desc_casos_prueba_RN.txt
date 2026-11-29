@@ -1,0 +1,24 @@
+=========================================================================
+2. ESCENARIOS DE PRUEBA DE REGLAS DE NEGOCIO (RN01 - RN03)
+=========================================================================
+
+## Escenario RN01: Fin del apadrinamiento al cumplir 18 años y transición opcional a becado
+**Descripción:**
+Se validan los dos supuestos contemplados en la regla RN01. En el caso válido, `Amina Diop` (`fechaNacimiento = "2008-06-14"`) alcanza la mayoría de edad el 14/06/2026; en esa fecha se cierra su ficha de `Apadrinado` (`fechaFinApadrinado = "2026-06-14"`) y decide continuar sus estudios como `Estudiante_B` (`fecha_inicio = "2026-09-01"`) dentro de la misión `Becados`. En el caso inválido, se intenta registrar o mantener activo (`fechaFinApadrinado = NULL`) como `Apadrinado` a `Yao Mensah` (`fechaNacimiento = "2007-03-10"`), quien ya tiene 19 años; el sistema rechaza la operación por infringir la regla RN01.
+**Requisitos validados:** RN01, RG03, RC08
+**Clases implicadas:** Apadrinado, Apadrinamiento, Estudiante_B, Becados.
+**Tablas relacionales implicadas:** Persona, Apadrinado, Apadrinamiento, Estudiante_B, Becados.
+
+## Escenario RN02: Prohibición de más de un contrato vigente simultáneo para un mismo apadrinado
+**Descripción:**
+El menor `Mamadou Kone` tuvo un `ContratoPadrino` histórico ya finalizado el `2025-12-31` con el benefactor `Juan Pérez` y mantiene actualmente un único `ContratoPadrino` vigente (`fechaFinal = NULL`) con `Marta López`, lo que constituye un estado válido. Al intentar registrar un segundo `ContratoPadrino` simultáneo y vigente con un tercer benefactor (`Pedro Sánchez`) sin haber cerrado previamente el contrato de Marta, el sistema bloquea la inserción en cumplimiento de la regla RN02.
+**Requisitos validados:** RN02, RG01, RG02
+**Clases implicadas:** Apadrinado, Benefactor, ContratoPadrino.
+**Tablas relacionales implicadas:** Persona, Apadrinado, Benefactor, ContratoPadrino.
+
+## Escenario RN03: Exclusividad de rol para personas que reciben ayuda económica activa
+**Descripción:**
+Se validan los dos supuestos de la regla RN03, que impide que cualquier persona que reciba ayuda económica activa (`Apadrinado`, `Estudiante_O` o `Estudiante_B` sin fecha de fin) pertenezca simultáneamente a otra subclase de `Persona`. En el caso válido, `Laura Gómez` pertenece a la vez a `Empleado` y `Benefactor`, lo cual está permitido porque la jerarquía de `Persona` es solapada y ninguno de esos roles implica recibir ayuda económica. En el caso inválido, `Komla Tossou`, quien recibe ayuda activa como `Estudiante_O` (`fecha_fin = NULL`), intenta darse de alta simultáneamente como `Trabajador` y como `Estudiante_B`; el sistema rechaza ambas asignaciones mientras su ayuda económica permanezca activa.
+**Requisitos validados:** RN03, RI01
+**Clases implicadas:** Persona, Empleado, Benefactor, Estudiante_O, Trabajador, Estudiante_B.
+**Tablas relacionales implicadas:** Persona, Empleado, Benefactor, Estudiante_O, Trabajador, Estudiante_B, Apadrinado.

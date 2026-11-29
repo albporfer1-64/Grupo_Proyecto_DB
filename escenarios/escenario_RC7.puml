@@ -1,0 +1,73 @@
+@startuml
+object "carlos : Benefactor" as carlos {
+  nombre = "Carlos"
+  apellidos = "Ruiz"
+  fechaNacimiento = "1975-02-18"
+  NIF = "23456789C"
+  telefono = 622334455
+  horasPosiblesLlamadas = "10:00-13:00"
+  correo = "carlos.ruiz@email.com"
+  individuo = true
+  numCuenta = 1122334455
+}
+object "youssef : Apadrinado" as youssef {
+  nombre = "Youssef"
+  apellidos = "Traoré"
+  fechaNacimiento = "2015-07-04"
+  fechaFinApadrinado = NULL
+  localidad = "Sokodé"
+  nombreTutor = "Ibrahim Traoré"
+  telefonoTutor = 228907788
+  emailTutor = "ibrahim@togo.tg"
+}
+object "contParcial : ContratoPadrino" as contParcial {
+  aportacion = 40
+  fechaInicio = "2026-01-01"
+  fechaFinal = NULL
+}
+object "pagoParcial : Pago" as pagoParcial {
+  cantidad = 15
+  fecha = "2026-11-10"
+}
+
+object "elena : Benefactor" as elena {
+  nombre = "Elena"
+  apellidos = "Morales"
+  fechaNacimiento = "1981-09-30"
+  NIF = "55667788D"
+  telefono = 655666777
+  horasPosiblesLlamadas = "17:00-20:00"
+  correo = "elena.morales@email.com"
+  individuo = true
+  numCuenta = 3344556677
+}
+object "afiavi : Apadrinado" as afiavi {
+  nombre = "Afiavi"
+  apellidos = "Kouassi"
+  fechaNacimiento = "2015-04-18"
+  fechaFinApadrinado = NULL
+  localidad = "Kpalimé"
+  nombreTutor = "Koffi Kouassi"
+  telefonoTutor = 228901199
+  emailTutor = "koffi.kouassi@togo.tg"
+}
+object "contImpago : ContratoPadrino" as contImpago {
+  aportacion = 30
+  fechaInicio = "2025-03-01"
+  fechaFinal = NULL
+}
+
+carlos -- contParcial
+contParcial -- youssef
+carlos -- pagoParcial
+pagoParcial -- youssef
+
+elena -- contImpago
+contImpago -- afiavi
+
+note "ALERTA RC07 (Pago incompleto):\nAcordado 40 EUR / Pagado 15 EUR\nPendiente: 25 EUR (11/2026)" as A1
+A1 .. contParcial
+
+note "ALERTA RC07 (Impago total):\nAcordado 30 EUR / Pagado 0 EUR\nPendiente: 30 EUR (11/2026)" as A2
+A2 .. contImpago
+@enduml

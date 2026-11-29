@@ -1,0 +1,49 @@
+@startuml
+object "mision : Apadrinamiento" as mision {
+  titulo = "Apadrinamiento Lomé"
+  localidad = "Lomé"
+  descripcion = "Seguimiento escolar primario"
+}
+object "bakari : Apadrinado" as bakari {
+  nombre = "Bakari"
+  apellidos = "Sow"
+  fechaNacimiento = "2012-03-12"
+  fechaFinApadrinado = NULL
+  localidad = "Lomé"
+  nombreTutor = "Koffi Sow"
+  telefonoTutor = 228998877
+  emailTutor = "koffi.sow@email.tg"
+}
+object "ama : Trabajador" as ama {
+  nombre = "Ama"
+  apellidos = "Tetteh"
+  fechaNacimiento = "1989-11-05"
+  NIF = "TG223344"
+  correo = "ama.tetteh@escuela.tg"
+  telefono = 228114455
+  rol = "Profesora"
+}
+object "mates : AsignaturaApadrinado" as mates {
+  titulo = "Matemáticas 3"
+}
+object "frances : AsignaturaApadrinado" as frances {
+  titulo = "Francés 2"
+}
+object "notaMates : NotaApadrinado" as nMates {
+  nota = 8
+}
+object "notaFrances : NotaApadrinado" as nFrances {
+  nota = 9
+}
+
+mision -- bakari
+ama -- mates
+ama -- frances
+bakari -- nMates
+nMates -- mates
+bakari -- nFrances
+nFrances -- frances
+
+note "Boletín RC04:\nTutor: Koffi Sow (228998877)\nMedia actual: 8.50" as N4
+N4 .. bakari
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+object "aminaApad : Apadrinado" as aminaApad {
+  nombre = "Amina"
+  apellidos = "Diop"
+  fechaNacimiento = "2008-06-14"
+  fechaFinApadrinado = "2026-06-14"
+  localidad = "Lomé"
+  nombreTutor = "Fatou Diop"
+  telefonoTutor = 228123456
+  emailTutor = "fatou@email.tg"
+}
+object "aminaBecada : Estudiante_B" as aminaBecada {
+  nombre = "Amina"
+  apellidos = "Diop"
+  fechaNacimiento = "2008-06-14"
+  correo = "amina.diop@univ.tg"
+  telefono = 228445566
+  QueEstudia = "Enfermería"
+  destino = "Universidad de Lomé"
+  fecha_inicio = "2026-09-01"
+  fecha_fin = NULL
+}
+object "mBecas : Becados" as mBecas {
+  titulo = "Becas Universitarias"
+  localidad = "Lomé"
+  descripcion = "Estudios superiores"
+}
+object "mApad : Apadrinamiento" as mApad {
+  titulo = "Apadrinamiento Lomé"
+  localidad = "Lomé"
+  descripcion = "Menores de 18 años"
+}
+object "yaoInvalido : Apadrinado" as yao #FFDDDD {
+  nombre = "Yao"
+  apellidos = "Mensah"
+  fechaNacimiento = "2007-03-10"
+  fechaFinApadrinado = NULL
+  localidad = "Lomé"
+  nombreTutor = "Koku Mensah"
+  telefonoTutor = 228909900
+  emailTutor = "koku@togo.tg"
+}
+
+mApad -- aminaApad
+aminaApad ..> aminaBecada : cumple 18 años\ny elige beca (VÁLIDO)
+mBecas -- aminaBecada
+
+mApad -[#red,dashed]- yao : RECHAZADO (RN01)
+
+note "VIOLACIÓN RN01:\nTiene 19 años y figura activo\n(fechaFinApadrinado = NULL).\nOperación bloqueada." as NRN1
+NRN1 .. yao
+@enduml

@@ -1,0 +1,77 @@
+# Ampliación de Casos de Prueba - Proyecto Atachiarare
+
+=========================================================================
+1. ESCENARIOS DE PRUEBA DE REQUISITOS DE CONDUCTA (RC01 - RC10)
+=========================================================================
+
+## Escenario RC01: Balance económico global y desglosado por misión
+**Descripción:**
+Se registran movimientos económicos simultáneos en dos misiones distintas: `Apadrinamiento` (Kpalimé) y `EscuelaDeOficios` (Lomé). En `Apadrinamiento` se registran ingresos de 30 € por un `Pago` de apadrinamiento y 500 € por una `Aportacion_B` a un proyecto propio (ingresos totales: 530 €), frente a gastos de 120 € en `SueldoPagado` y 200 € en una `ActividadProyecto` (gastos totales: 320 €; balance de la misión: +210 €). En `EscuelaDeOficios` entran 400 € por una `Aportacion_B` a su proyecto (ingresos totales: 400 €), frente a 150 € en `SueldoPagado` y 100 € en `ActividadProyecto` (gastos totales: 250 €; balance de la misión: +150 €). A partir de estas instancias, el sistema calcula tanto el balance individual de cada misión como el balance global consolidado (+360 €).
+**Requisitos validados:** RC01, RG05, RI04, RI06
+**Clases implicadas:** Apadrinamiento, EscuelaDeOficios, Proyecto, ActividadProyecto, Benefactor, Aportacion_B (Clase de Asociación), Pago, Apadrinado, Trabajador, SueldoPagado.
+**Tablas relacionales implicadas:** Mision, Apadrinamiento, Escuela_Oficios, Proyecto, ContieneAProyecto, ActividadProyecto, ContieneAActividadesProyecto, Benefactor, Aportacion_B, Pago, TienePago, Apadrinado, Trabajador, SueldoPagado.
+
+## Escenario RC02: Estado de ejecución y comparación financiera de un proyecto
+**Descripción:**
+La misión `EscuelaDeOficios` de Sokodé gestiona el proyecto "Aula de Informática", con un `capitalEstimado` de 6000 €. Dos benefactores —una entidad (`Fundación Horizonte S.L.`) y un particular (`Javier Ruiz`)— realizan sendas instancias de `Aportacion_B` de 2500 € y 2000 € respectivamente, alcanzando un total recaudado de 4500 € (75 % de financiación). En paralelo, el proyecto incluye dos instancias dependientes de `ActividadProyecto`: "Compra de Equipos" (3000 €) e "Instalación Eléctrica" (1200 €), con un coste ejecutado acumulado de 4200 €. Esto permite contrastar el presupuesto estimado, las aportaciones recibidas y el gasto real del proyecto (saldo disponible: +300 €).
+**Requisitos validados:** RC02, RG05, RI02, RI04, RI06
+**Clases implicadas:** EscuelaDeOficios, Proyecto, ActividadProyecto, Benefactor, Aportacion_B (Clase de Asociación).
+**Tablas relacionales implicadas:** Mision, Escuela_Oficios, Proyecto, ContieneAProyecto, ActividadProyecto, ContieneAActividadesProyecto, Benefactor, Aportacion_B.
+
+## Escenario RC03: Auditoría y trazabilidad de pagos de un benefactor con varios apadrinados
+**Descripción:**
+La benefactora `Lucía Fernández` mantiene de forma simultánea dos contratos vigentes (`ContratoPadrino`): uno con `Amara Diallo` por 30 €/mes y otro con `Mawuena Adjei` por 25 €/mes. A principios de mes efectúa un único `Pago` conjunto de 55 € que queda vinculado en el sistema a ambos apadrinados (mediante la relación N:M entre `Pago` y `Apadrinado`), lo que permite auditar cómo se distribuye el ingreso recibido frente a la suma de las cuotas comprometidas en sus dos contratos activos (30 € + 25 € = 55 €).
+**Requisitos validados:** RC03, RG01, RG02, RI01, RI02, RI05
+**Clases implicadas:** Benefactor, Apadrinado, ContratoPadrino, Pago.
+**Tablas relacionales implicadas:** Persona, Benefactor, Apadrinado, ContratoPadrino, Pago, TienePago.
+
+## Escenario RC04: Boletín académico de apadrinado y datos de contacto del tutor legal
+**Descripción:**
+El menor `Bakari Sow`, adscrito a la misión `Apadrinamiento` de Lomé, dispone en su ficha de los datos completos de su tutor legal (`Koffi Sow`, teléfono y correo electrónico). Durante el curso escolar es evaluado en dos instancias de `AsignaturaApadrinado` ("Matemáticas 3" y "Francés 2"), impartidas por la profesora `Ama Tetteh`, registrándose sendas instancias de `NotaApadrinado` con calificaciones de 8 y 9 (media de 8,50). Con ello el sistema genera el boletín académico consolidado junto con los datos de contacto del tutor.
+**Requisitos validados:** RC04, RG04, RI01, RI03
+**Clases implicadas:** Apadrinamiento, Apadrinado, AsignaturaApadrinado, NotaApadrinado (Clase de Asociación), Trabajador.
+**Tablas relacionales implicadas:** Persona, Apadrinamiento, Apadrinado, AsignaturaApadrinado, NotaApadrinado, Trabajador, TrabajaEnApadrinado.
+
+## Escenario RC05: Expediente académico completo de estudiantes de oficios y becados
+**Descripción:**
+El sistema consulta de forma integrada el expediente de los dos perfiles de estudiantes mayores de edad. Por un lado, `Amina Diop` (`Estudiante_O` en `EscuelaDeOficios`) está matriculada en el `Curso` "Carpintería" y cuenta con evaluaciones en dos instancias de `AsignaturaOficios` ("Corte y Ensamblaje" con nota 9 y "Seguridad en Taller" con nota 8, registradas mediante `NotaOficios`). Por otro lado, `Kofi Agbeko` (`Estudiante_B` adscrito a la misión `Becados`) refleja en su ficha los estudios cursados (`QueEstudia = "Ingeniería Agrícola"`), el centro de destino (`"Universidad de Lomé"`) y el periodo de vigencia de su beca.
+**Requisitos validados:** RC05, RG03, RG04, RI01
+**Clases implicadas:** EscuelaDeOficios, Estudiante_O, Curso, AsignaturaOficios, NotaOficios (Clase de Asociación), Becados, Estudiante_B.
+**Tablas relacionales implicadas:** Persona, Escuela_Oficios, Estudiante_O, Curso, AsignaturaOficios, ContieneAAsignatura, NotaOficios, Becados, Estudiante_B.
+
+## Escenario RC06: Listado del cuadro docente y personal operativo por misión y contrato vigente
+**Descripción:**
+Se consultan los recursos humanos en Togo filtrando por misión, vigencia contractual y docencia impartida. El trabajador `Paul Yao` (rol `"Profesor"`) tuvo un `ContratoTrabajador` histórico ya cerrado en 2024 y mantiene uno vigente en `EscuelaDeOficios`, donde imparte las asignaturas "Soldadura" y "Dibujo Técnico". A su vez, `Mireille Akakpo` (rol `"Coordinadora"`) tiene un `ContratoTrabajador` vigente en `Apadrinamiento` e imparte "Lectura Básica". Al filtrar por contratos vigentes (`fechaFinal = NULL`), el sistema excluye el contrato cerrado y muestra únicamente los puestos activos con sus misiones y asignaturas asociadas.
+**Requisitos validados:** RC06, RI03
+**Clases implicadas:** Trabajador, ContratoTrabajador, EscuelaDeOficios, Apadrinamiento, AsignaturaOficios, AsignaturaApadrinado.
+**Tablas relacionales implicadas:** Persona, Trabajador, ContratoTrabajador, Escuela_Oficios, Apadrinamiento, AsignaturaOficios, TrabajaEnOficios, AsignaturaApadrinado, TrabajaEnApadrinado.
+
+## Escenario RC07: Alerta automática ante impago total o parcial en contrato vigente
+**Descripción:**
+Durante la revisión mensual de noviembre de 2026 se evalúan dos contratos de apadrinamiento vigentes (`ContratoPadrino`). Por un lado, `Carlos Ruiz` tiene pactada una cuota mensual de 40 € para `Youssef Traoré`, pero solo ha abonado un `Pago` parcial de 15 €, lo que dispara una alerta automática de pago incompleto (saldo pendiente: 25 €). Por otro lado, `Elena Morales` tiene pactada una cuota de 30 € para `Afiavi Kouassi` sin ningún `Pago` registrado en ese periodo, lo que dispara una alerta de impago total (saldo pendiente: 30 €).
+**Requisitos validados:** RC07, RG01, RG02, RI05
+**Clases implicadas:** Benefactor, Apadrinado, ContratoPadrino, Pago.
+**Tablas relacionales implicadas:** Persona, Benefactor, Apadrinado, ContratoPadrino, Pago, TienePago.
+
+## Escenario RC08: Aviso preventivo por proximidad a los 18 años o fin de apadrinamiento
+**Descripción:**
+En noviembre de 2026, el sistema detecta que el apadrinado `Sena Kpegba` (`fechaNacimiento = "2008-12-15"`) cumplirá 18 años en menos de un mes, mientras permanece activo en la misión `Apadrinamiento` de Kpalimé (`fechaFinApadrinado = NULL`) con su `ContratoPadrino` vigente. Se emite un aviso preventivo que permite a los gestores planificar el cierre de su expediente y contrato de apadrinamiento, así como gestionar su posible transición a la misión `EscuelaDeOficios` de la misma localidad o a la misión `Becados`.
+**Requisitos validados:** RC08, RG03, RN01
+**Clases implicadas:** Apadrinado, Apadrinamiento, ContratoPadrino, Benefactor, EscuelaDeOficios.
+**Tablas relacionales implicadas:** Persona, Apadrinado, Apadrinamiento, ContratoPadrino, Benefactor, Escuela_Oficios.
+
+## Escenario RC09: Planificación de campañas de llamadas respetando disponibilidad horaria
+**Descripción:**
+La empleada `Laura Gómez` (rol `"Marketing"`) planifica una campaña de fidelización filtrando a los benefactores según su atributo `horasPosiblesLlamadas`. A `Carlos Ruiz` (disponible de `"10:00-13:00"`) le llama a las `11:15:00`, registrando una instancia de `AccionesMarketing` con valoración `"MUY_BIEN"`. A `Sofía Martín` (disponible de `"17:00-20:00"`) le contacta a las `18:30:00`, dejando registrado el resultado con valoración `"BIEN"`. Ambas comunicaciones respetan la franja horaria preferida de cada benefactor.
+**Requisitos validados:** RC09, RI07, RI08
+**Clases implicadas:** Empleado, Benefactor, AccionesMarketing (Clase de Asociación).
+**Tablas relacionales implicadas:** Persona, Empleado, Benefactor, AccionesMarketing.
+
+## Escenario RC10: Histórico de nóminas abonadas frente al contrato laboral activo
+**Descripción:**
+El trabajador `Kwami Mensah` dispone de un `ContratoTrabajador` activo en la misión `EscuelaDeOficios` de Sokodé con un sueldo mensual estipulado de 180 €. Al consultar su histórico de `SueldoPagado`, el sistema recupera las tres últimas nóminas abonadas: septiembre (180 €, conforme), octubre (180 €, conforme) y noviembre (150 €, detectando una discrepancia de -30 € respecto al sueldo contractual vigente).
+**Requisitos validados:** RC10, RI03, RG05
+**Clases implicadas:** Trabajador, EscuelaDeOficios, ContratoTrabajador, SueldoPagado.
+**Tablas relacionales implicadas:** Persona, Trabajador, Escuela_Oficios, ContratoTrabajador, SueldoPagado.
+
+

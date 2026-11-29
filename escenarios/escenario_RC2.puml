@@ -1,0 +1,69 @@
+@startuml
+object "mision : EscuelaDeOficios" as mision {
+  titulo = "Oficios Sokodé"
+  localidad = "Sokodé"
+  descripcion = "Capacitación técnica"
+}
+object "proyecto : Proyecto" as proyecto {
+  titulo = "Aula de Informática"
+  contenido = "Dotación de ordenadores y red"
+  capitalEstimado = 6000
+  fechaInicio = "2026-02-01"
+  fechaFinal = "2026-12-31"
+}
+object "actEquipos : ActividadProyecto" as actEquipos {
+  titulo = "Compra de Equipos"
+  descripcion = "Adquisición de 10 ordenadores"
+  coste = 3000
+  fechaInicio = "2026-03-01"
+  fechaFinal = "2026-03-20"
+}
+object "actElectrica : ActividadProyecto" as actElectrica {
+  titulo = "Instalación Eléctrica"
+  descripcion = "Cableado y protección eléctrica"
+  coste = 1200
+  fechaInicio = "2026-04-01"
+  fechaFinal = "2026-04-15"
+}
+object "fundacion : Benefactor" as fundacion {
+  nombre = "Fundación Horizonte S.L."
+  apellidos = NULL
+  fechaNacimiento = NULL
+  NIF = "B12345678"
+  telefono = 910111222
+  horasPosiblesLlamadas = "09:00-14:00"
+  correo = "info@horizonte.es"
+  individuo = false
+  numCuenta = 5500112233
+}
+object "javier : Benefactor" as javier {
+  nombre = "Javier"
+  apellidos = "Ruiz"
+  fechaNacimiento = "1978-09-10"
+  NIF = "33445566B"
+  telefono = 633444555
+  horasPosiblesLlamadas = "18:00-20:30"
+  correo = "javier.ruiz@email.com"
+  individuo = true
+  numCuenta = 5500998877
+}
+object "aport1 : Aportacion_B" as aport1 {
+  cantidad = 2500
+  fecha = "2026-02-15"
+}
+object "aport2 : Aportacion_B" as aport2 {
+  cantidad = 2000
+  fecha = "2026-03-10"
+}
+
+mision -- proyecto
+proyecto *-- actEquipos
+proyecto *-- actElectrica
+fundacion -- aport1
+aport1 -- proyecto
+javier -- aport2
+aport2 -- proyecto
+
+note "Capital estimado: 6000 EUR\nAportaciones recibidas: 4500 EUR (75%)\nCoste acumulado actividades: 4200 EUR\nSaldo disponible proyecto: +300 EUR" as N2
+N2 .. proyecto
+@enduml

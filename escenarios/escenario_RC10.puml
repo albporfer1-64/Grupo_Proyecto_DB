@@ -1,0 +1,45 @@
+@startuml
+object "kwami : Trabajador" as kwami {
+  nombre = "Kwami"
+  apellidos = "Mensah"
+  fechaNacimiento = "1988-09-30"
+  NIF = "TG987654"
+  correo = "kwami.mensah@escuela.tg"
+  telefono = 228778899
+  rol = "Maestro Taller"
+}
+object "mision : EscuelaDeOficios" as mision {
+  titulo = "Oficios Sokodé"
+  localidad = "Sokodé"
+  descripcion = "Carpintería y mecánica"
+}
+object "contratoActivo : ContratoTrabajador" as contrato {
+  sueldo = 180
+  fechaInicio = "2026-01-01"
+  fechaFinal = NULL
+}
+object "nominaSep : SueldoPagado" as nSep {
+  cantidad = 180
+  fecha = "2026-09-30"
+}
+object "nominaOct : SueldoPagado" as nOct {
+  cantidad = 180
+  fecha = "2026-10-31"
+}
+object "nominaNov : SueldoPagado" as nNov {
+  cantidad = 150
+  fecha = "2026-11-30"
+}
+
+kwami -- contrato
+contrato -- mision
+kwami -- nSep
+nSep -- mision
+kwami -- nOct
+nOct -- mision
+kwami -- nNov
+nNov -- mision
+
+note "Verificación RC10:\nContrato activo: 180 EUR/mes\nSep y Oct: Correctos (180 EUR)\nNov: Discrepancia (-30 EUR)" as N10
+N10 .. nNov
+@enduml

@@ -1,0 +1,58 @@
+@startuml
+object "lucia : Benefactor" as lucia {
+  nombre = "Lucía"
+  apellidos = "Fernández"
+  fechaNacimiento = "1984-06-22"
+  NIF = "44556677C"
+  telefono = 644555666
+  horasPosiblesLlamadas = "16:00-19:00"
+  correo = "lucia.fdez@email.com"
+  individuo = true
+  numCuenta = 2200334455
+}
+object "amara : Apadrinado" as amara {
+  nombre = "Amara"
+  apellidos = "Diallo"
+  fechaNacimiento = "2014-05-08"
+  fechaFinApadrinado = NULL
+  localidad = "Kpalimé"
+  nombreTutor = "Awa Diallo"
+  telefonoTutor = 228901111
+  emailTutor = "awa.diallo@togo.tg"
+}
+object "mawuena : Apadrinado" as mawuena {
+  nombre = "Mawuena"
+  apellidos = "Adjei"
+  fechaNacimiento = "2016-01-22"
+  fechaFinApadrinado = NULL
+  localidad = "Kpalimé"
+  nombreTutor = "Mensah Adjei"
+  telefonoTutor = 228903377
+  emailTutor = "mensah.adjei@togo.tg"
+}
+object "contrato1 : ContratoPadrino" as c1 {
+  aportacion = 30
+  fechaInicio = "2025-01-01"
+  fechaFinal = NULL
+}
+object "contrato2 : ContratoPadrino" as c2 {
+  aportacion = 25
+  fechaInicio = "2025-09-01"
+  fechaFinal = NULL
+}
+object "pagoMensual : Pago" as pago {
+  cantidad = 55
+  fecha = "2026-11-02"
+}
+
+lucia -- c1
+c1 -- amara
+lucia -- c2
+c2 -- mawuena
+lucia -- pago
+pago -- amara
+pago -- mawuena
+
+note "Auditoría RC03:\nCuotas vigentes: 30 + 25 = 55 EUR\nPago registrado y trazado: 55 EUR\nEstado: Cuadrado" as N3
+N3 .. pago
+@enduml

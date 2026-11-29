@@ -1,0 +1,68 @@
+@startuml
+object "paul : Trabajador" as paul {
+  nombre = "Paul"
+  apellidos = "Yao"
+  fechaNacimiento = "1990-08-25"
+  NIF = "TG123456"
+  correo = "paul.yao@escuela.tg"
+  telefono = 228112233
+  rol = "Profesor"
+}
+object "mireille : Trabajador" as mireille {
+  nombre = "Mireille"
+  apellidos = "Akakpo"
+  fechaNacimiento = "1986-04-10"
+  NIF = "TG654321"
+  correo = "mireille@ong.tg"
+  telefono = 228334455
+  rol = "Coordinadora"
+}
+object "mOficios : EscuelaDeOficios" as mOficios {
+  titulo = "Oficios Sokodé"
+  localidad = "Sokodé"
+  descripcion = "Escuela técnica"
+}
+object "mApad : Apadrinamiento" as mApad {
+  titulo = "Apadrinamiento Kpalimé"
+  localidad = "Kpalimé"
+  descripcion = "Apoyo a menores"
+}
+object "contHist : ContratoTrabajador" as contHist {
+  sueldo = 140
+  fechaInicio = "2024-01-01"
+  fechaFinal = "2024-12-31"
+}
+object "contVig1 : ContratoTrabajador" as contVig1 {
+  sueldo = 175
+  fechaInicio = "2025-01-01"
+  fechaFinal = NULL
+}
+object "contVig2 : ContratoTrabajador" as contVig2 {
+  sueldo = 200
+  fechaInicio = "2025-03-01"
+  fechaFinal = NULL
+}
+object "asigSold : AsignaturaOficios" as asigSold {
+  titulo = "Soldadura"
+}
+object "asigDib : AsignaturaOficios" as asigDib {
+  titulo = "Dibujo Técnico"
+}
+object "asigLect : AsignaturaApadrinado" as asigLect {
+  titulo = "Lectura Básica"
+}
+
+paul -- contHist
+contHist -- mOficios
+paul -- contVig1
+contVig1 -- mOficios
+paul -- asigSold
+paul -- asigDib
+
+mireille -- contVig2
+contVig2 -- mApad
+mireille -- asigLect
+
+note "Excluido al filtrar\npor contratos vigentes" as N6
+N6 .. contHist
+@enduml

@@ -1,0 +1,71 @@
+@startuml
+object "mamadou : Apadrinado" as mamadou {
+  nombre = "Mamadou"
+  apellidos = "Kone"
+  fechaNacimiento = "2015-10-20"
+  fechaFinApadrinado = NULL
+  localidad = "Kpalimé"
+  nombreTutor = "Awa Kone"
+  telefonoTutor = 228901234
+  emailTutor = "awa.kone@togo.tg"
+}
+object "juan : Benefactor" as juan {
+  nombre = "Juan"
+  apellidos = "Pérez"
+  fechaNacimiento = "1980-05-15"
+  NIF = "12345678A"
+  telefono = 600123456
+  horasPosiblesLlamadas = "16:00-20:00"
+  correo = "juan@email.com"
+  individuo = true
+  numCuenta = 1234567890
+}
+object "marta : Benefactor" as marta {
+  nombre = "Marta"
+  apellidos = "López"
+  fechaNacimiento = "1982-04-12"
+  NIF = "11223344A"
+  telefono = 600111222
+  horasPosiblesLlamadas = "17:00-20:00"
+  correo = "marta@email.com"
+  individuo = true
+  numCuenta = 1000200030
+}
+object "pedro : Benefactor" as pedro {
+  nombre = "Pedro"
+  apellidos = "Sánchez"
+  fechaNacimiento = "1976-12-01"
+  NIF = "99887766Z"
+  telefono = 699888777
+  horasPosiblesLlamadas = "10:00-14:00"
+  correo = "pedro@email.com"
+  individuo = true
+  numCuenta = 9988776655
+}
+object "cHistorico : ContratoPadrino" as cHist {
+  aportacion = 30
+  fechaInicio = "2024-01-01"
+  fechaFinal = "2025-12-31"
+}
+object "cVigente : ContratoPadrino" as cVig {
+  aportacion = 35
+  fechaInicio = "2026-01-01"
+  fechaFinal = NULL
+}
+object "cDuplicado : ContratoPadrino" as cDup #FFDDDD {
+  aportacion = 30
+  fechaInicio = "2026-06-01"
+  fechaFinal = NULL
+}
+
+juan -- cHist
+cHist -- mamadou : histórico (VÁLIDO)
+marta -- cVig
+cVig -- mamadou : único vigente (VÁLIDO)
+
+pedro -[#red,dashed]- cDup
+cDup -[#red,dashed]- mamadou : RECHAZADO (RN02)
+
+note "VIOLACIÓN RN02:\nYa existe un contrato vigente\n(cVigente con Marta López).\nNo se permiten dos contratos activos." as NRN2
+NRN2 .. cDup
+@enduml

@@ -1,0 +1,111 @@
+@startuml
+object "misionApad : Apadrinamiento" as mApad {
+  titulo = "Apadrinamiento Kpalimé"
+  localidad = "Kpalimé"
+  descripcion = "Apoyo escolar infantil"
+}
+object "misionOficios : EscuelaDeOficios" as mOficios {
+  titulo = "Escuela Oficios Lomé"
+  localidad = "Lomé"
+  descripcion = "Formación técnica juvenil"
+}
+object "proy1 : Proyecto" as proy1 {
+  titulo = "Comedor Escolar"
+  contenido = "Equipamiento de cocina"
+  capitalEstimado = 1000
+  fechaInicio = "2026-01-10"
+  fechaFinal = "2026-12-20"
+}
+object "act1 : ActividadProyecto" as act1 {
+  titulo = "Compra Menaje"
+  descripcion = "Adquisición de utensilios"
+  coste = 200
+  fechaInicio = "2026-02-01"
+  fechaFinal = "2026-02-15"
+}
+object "proy2 : Proyecto" as proy2 {
+  titulo = "Taller Soldadura"
+  contenido = "Adecuación de espacio"
+  capitalEstimado = 800
+  fechaInicio = "2026-01-15"
+  fechaFinal = "2026-11-30"
+}
+object "act2 : ActividadProyecto" as act2 {
+  titulo = "Cableado Taller"
+  descripcion = "Instalación eléctrica básica"
+  coste = 100
+  fechaInicio = "2026-03-01"
+  fechaFinal = "2026-03-10"
+}
+object "ben1 : Benefactor" as ben1 {
+  nombre = "Marta"
+  apellidos = "López"
+  fechaNacimiento = "1982-04-12"
+  NIF = "11223344A"
+  telefono = 600111222
+  horasPosiblesLlamadas = "17:00-20:00"
+  correo = "marta.lopez@email.com"
+  individuo = true
+  numCuenta = 1000200030
+}
+object "ap1 : Apadrinado" as ap1 {
+  nombre = "Amara"
+  apellidos = "Diallo"
+  fechaNacimiento = "2014-05-08"
+  fechaFinApadrinado = NULL
+  localidad = "Kpalimé"
+  nombreTutor = "Awa Diallo"
+  telefonoTutor = 228901111
+  emailTutor = "awa@togo.tg"
+}
+object "pago1 : Pago" as pago1 {
+  cantidad = 30
+  fecha = "2026-10-05"
+}
+object "aport1 : Aportacion_B" as aport1 {
+  cantidad = 500
+  fecha = "2026-10-02"
+}
+object "aport2 : Aportacion_B" as aport2 {
+  cantidad = 400
+  fecha = "2026-10-04"
+}
+object "trab1 : Trabajador" as trab1 {
+  nombre = "Kossi"
+  apellidos = "Mensah"
+  fechaNacimiento = "1985-07-19"
+  NIF = "TG100001"
+  correo = "kossi@togo.tg"
+  telefono = 228902222
+  rol = "Profesor"
+}
+object "sueldo1 : SueldoPagado" as sueldo1 {
+  cantidad = 120
+  fecha = "2026-10-30"
+}
+object "sueldo2 : SueldoPagado" as sueldo2 {
+  cantidad = 150
+  fecha = "2026-10-30"
+}
+
+mApad -- ap1
+mApad -- proy1
+proy1 *-- act1
+mApad -- sueldo1
+sueldo1 -- trab1
+ben1 -- pago1
+pago1 -- ap1
+ben1 -- aport1
+aport1 -- proy1
+
+mOficios -- proy2
+proy2 *-- act2
+mOficios -- sueldo2
+sueldo2 -- trab1
+ben1 -- aport2
+aport2 -- proy2
+
+note "Balance Apadrinamiento: (30 + 500) - (120 + 200) = +210 EUR\nBalance Oficios: 400 - (150 + 100) = +150 EUR\nBalance Global: 930 - 570 = +360 EUR" as N1
+N1 .. mApad
+N1 .. mOficios
+@enduml

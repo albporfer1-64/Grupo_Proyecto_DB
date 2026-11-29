@@ -1,0 +1,56 @@
+@startuml
+object "laura : Empleado" as laura {
+  nombre = "Laura"
+  apellidos = "Gómez"
+  fechaNacimiento = "1992-11-03"
+  NIF = "87654321B"
+  correo = "laura.gomez@atachiarare.es"
+  telefono = 611223344
+  rol = "Marketing"
+}
+object "carlos : Benefactor" as carlos {
+  nombre = "Carlos"
+  apellidos = "Ruiz"
+  fechaNacimiento = "1975-02-18"
+  NIF = "23456789C"
+  telefono = 622334455
+  horasPosiblesLlamadas = "10:00-13:00"
+  correo = "carlos.ruiz@email.com"
+  individuo = true
+  numCuenta = 1122334455
+}
+object "sofia : Benefactor" as sofia {
+  nombre = "Sofía"
+  apellidos = "Martín"
+  fechaNacimiento = "1987-08-09"
+  NIF = "77889900F"
+  telefono = 677888999
+  horasPosiblesLlamadas = "17:00-20:00"
+  correo = "sofia.martin@email.com"
+  individuo = true
+  numCuenta = 6677889900
+}
+object "accion1 : AccionesMarketing" as acc1 {
+  hora = "11:15:00"
+  fecha = "2026-11-12"
+  contenido = "Informe anual y agradecimiento"
+  metodoComunicacion = "Teléfono"
+  valoracion_E = "MUY_BIEN"
+}
+object "accion2 : AccionesMarketing" as acc2 {
+  hora = "18:30:00"
+  fecha = "2026-11-12"
+  contenido = "Propuesta de nueva aportación a proyecto"
+  metodoComunicacion = "Teléfono"
+  valoracion_E = "BIEN"
+}
+
+laura -- acc1
+acc1 -- carlos
+laura -- acc2
+acc2 -- sofia
+
+note "Validación RC09:\n11:15 dentro de 10:00-13:00\n18:30 dentro de 17:00-20:00" as N9
+N9 .. acc1
+N9 .. acc2
+@enduml

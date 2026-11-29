@@ -1,0 +1,46 @@
+@startuml
+object "sena : Apadrinado" as sena {
+  nombre = "Sena"
+  apellidos = "Kpegba"
+  fechaNacimiento = "2008-12-15"
+  fechaFinApadrinado = NULL
+  localidad = "Kpalimé"
+  nombreTutor = "Kodjo Kpegba"
+  telefonoTutor = 228904433
+  emailTutor = "kodjo@togo.tg"
+}
+object "mApad : Apadrinamiento" as mApad {
+  titulo = "Apadrinamiento Kpalimé"
+  localidad = "Kpalimé"
+  descripcion = "Apoyo a menores"
+}
+object "padrino : Benefactor" as padrino {
+  nombre = "David"
+  apellidos = "Navarro"
+  fechaNacimiento = "1979-03-11"
+  NIF = "66778899E"
+  telefono = 666777888
+  horasPosiblesLlamadas = "18:00-21:00"
+  correo = "david.navarro@email.com"
+  individuo = true
+  numCuenta = 4455667788
+}
+object "contrato : ContratoPadrino" as contrato {
+  aportacion = 30
+  fechaInicio = "2020-09-01"
+  fechaFinal = NULL
+}
+object "mOficios : EscuelaDeOficios" as mOficios {
+  titulo = "Oficios Kpalimé"
+  localidad = "Kpalimé"
+  descripcion = "Destino potencial de transición"
+}
+
+mApad -- sena
+padrino -- contrato
+contrato -- sena
+sena ..> mOficios : posible transición
+
+note "AVISO PREVENTIVO RC08:\nCumple 18 años el 2026-12-15.\nCerrar Apadrinado y ContratoPadrino\ny ofrecer acceso a Escuela de Oficios o Becados." as N8
+N8 .. sena
+@enduml
