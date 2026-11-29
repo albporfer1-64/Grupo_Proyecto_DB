@@ -359,3 +359,218 @@ INSERT INTO TienePago (OID, OID_Pa, OID_A) VALUES
 (1813, 1713, 35),
 (1814, 1714, 36),
 (1815, 1715, 37);
+
+
+-- =========================================================================
+-- AMPLIACIÓN DE DATOS PARA ESCENARIOS DE PRUEBA (RC01 - RC10 y RN01 - RN03)
+-- =========================================================================
+
+-- -------------------------------------------------------------------------
+-- 0. AJUSTE RC03: Cuota de 25 EUR para Mawuena Adjei (37) y pago conjunto
+--    único de 55 EUR de Lucía Fernández (6) vinculado a Amara (9) y Mawuena (37)
+-- -------------------------------------------------------------------------
+UPDATE ContratoPadrino SET aportacion = 25.00 WHERE OID = 1612;
+UPDATE Pago SET cantidad = 55.00 WHERE OID = 1701;
+UPDATE TienePago SET OID_Pa = 1701 WHERE OID = 1815;
+DELETE FROM Pago WHERE OID = 1715;
+
+-- -------------------------------------------------------------------------
+-- 1. NUEVAS MISIONES (RC02, RC04, RC08, RC10)
+-- -------------------------------------------------------------------------
+INSERT INTO Escuela_Oficios (OID, Titulo, Localidad, Descripcion) VALUES
+(107, 'Escuela de Oficios de Sokodé', 'Sokodé', 'Formación profesional técnica y talleres prácticos en la localidad de Sokodé.'),
+(109, 'Escuela de Oficios de Kpalimé', 'Kpalimé', 'Formación profesional para jóvenes procedentes de apadrinamiento en Kpalimé.');
+
+INSERT INTO Apadrinamiento (OID, Titulo, Localidad, Descripcion) VALUES
+(108, 'Apadrinamiento Escolar Lomé', 'Lomé', 'Seguimiento escolar, tutorías y apoyo a menores apadrinados en Lomé.');
+
+-- -------------------------------------------------------------------------
+-- 2. NUEVAS PERSONAS (OIDs 38 - 59)
+-- -------------------------------------------------------------------------
+INSERT INTO Persona (OID, nombre, apellidos, fechaNacimiento) VALUES
+-- RC02
+(38, 'Javier', 'Ruiz', '1974-03-18'),
+-- RC04
+(39, 'Bakari', 'Sow', '2014-05-12'),
+(40, 'Ama', 'Tetteh', '1986-08-21'),
+-- RC05
+(41, 'Amina', 'Diop', '2005-03-20'),          -- Estudiante_O (RC05)
+(42, 'Kofi', 'Agbeko', '2004-11-11'),         -- Estudiante_B (RC05)
+-- RC06
+(43, 'Paul', 'Yao', '1983-06-15'),
+(44, 'Mireille', 'Akakpo', '1989-02-28'),
+-- RC07 y RC09
+(45, 'Carlos', 'Ruiz', '1978-09-10'),
+(46, 'Youssef', 'Traoré', '2015-01-25'),
+(47, 'Elena', 'Morales', '1980-04-12'),
+(48, 'Afiavi', 'Kouassi', '2015-07-09'),      -- OID propio para RC07 (evita RN02 con OID 35)
+-- RC08
+(49, 'Sena', 'Kpegba', '2008-12-15'),
+-- RC09 y RN03
+(50, 'Laura', 'Gómez', '1991-05-03'),         -- Empleado (RC09) + prueba solapamiento Benefactor (RN03)
+(51, 'Sofía', 'Martín', '1984-10-22'),
+-- RC10
+(52, 'Kwami', 'Mensah', '1987-07-19'),
+-- RN01
+(53, 'Amina', 'Diop', '2008-06-14'),          -- Apadrinamiento cerrado el 14/06/2026 (RN01)
+(54, 'Yao', 'Mensah', '2007-03-10'),          -- 19 años: intento inválido de apadrinamiento (RN01)
+-- RN02
+(55, 'Mamadou', 'Kone', '2014-08-20'),
+(56, 'Juan', 'Pérez', '1970-01-15'),
+(57, 'Marta', 'López', '1979-11-30'),
+(58, 'Pedro', 'Sánchez', '1976-06-05'),
+-- RN03
+(59, 'Komla', 'Tossou', '2004-09-14');        -- Estudiante_O activo para prueba negativa RN03
+
+-- -------------------------------------------------------------------------
+-- 3. ROLES DE PERSONA (Benefactor, Empleado, Trabajador, Apadrinado, Estudiantes)
+-- -------------------------------------------------------------------------
+INSERT INTO Benefactor (OID, NIF, telefono, horasPosiblesLlamadas, correo, individuo, cuenta_bancaria) VALUES
+(38, '46234891J', '+34610203040', '10:00-14:00', 'javier.ruiz@correo.es', TRUE, 'ES2100491500051111222233'),
+(45, '47345912C', '+34620304050', '10:00-13:00', 'carlos.ruiz@correo.es', TRUE, 'ES2200491500052222333344'),
+(47, '48456123E', '+34630405060', '16:00-19:00', 'elena.morales@correo.es', TRUE, 'ES2300491500053333444455'),
+(51, '49567234S', '+34640506070', '17:00-20:00', 'sofia.martin@correo.es', TRUE, 'ES2400491500054444555566'),
+(56, '50678345P', '+34650607080', '09:00-12:00', 'juan.perez@correo.es', TRUE, 'ES2500491500055555666677'),
+(57, '51789456M', '+34660708090', '17:00-19:30', 'marta.lopez@correo.es', TRUE, 'ES2600491500056666777788'),
+(58, '52890567D', '+34670809010', '11:00-14:00', 'pedro.sanchez@correo.es', TRUE, 'ES2700491500057777888899');
+
+INSERT INTO Empleado (OID, NIF, correo, telefono, rol) VALUES
+(50, '53901678L', 'laura.gomez@atachiarare.org', '+34680901020', 'Marketing');
+
+INSERT INTO Trabajador (OID, NIF, correo, telefono, rol) VALUES
+(40, 'TG-9011223J', 'ama.tetteh@atachiarare.org', '+22894111222', 'Profesor'),
+(43, 'TG-9022334K', 'paul.yao@atachiarare.org', '+22894222333', 'Profesor'),
+(44, 'TG-9033445L', 'mireille.akakpo@atachiarare.org', '+22894333444', 'Coordinadora'),
+(52, 'TG-9044556M', 'kwami.mensah@atachiarare.org', '+22894444555', 'Profesor');
+
+INSERT INTO Apadrinado (OID, fechaFinApadrinado, localidad, nombreTutor, telefonoTutor, emailTutor, OID_AM) VALUES
+(39, NULL, 'Lomé', 'Koffi Sow', '+22890441122', 'koffi.sow@togo.tg', 108),
+(46, NULL, 'Kpalimé', 'Ibrahim Traoré', '+22890552233', 'ibrahim.traore@togo.tg', 103),
+(48, NULL, 'Kpalimé', 'Yawovi Kouassi', '+22890663344', 'yawovi.kouassi@togo.tg', 103),
+(49, NULL, 'Kpalimé', 'Kodjo Kpegba', '+22890774455', 'kodjo.kpegba@togo.tg', 103),
+(53, '2026-06-14', 'Kpalimé', 'Moussa Diop', '+22890885566', 'moussa.diop@togo.tg', 103),
+(55, NULL, 'Kpalimé', 'Salif Kone', '+22890996677', 'salif.kone@togo.tg', 103);
+
+INSERT INTO Estudiante_O (OID, correo, telefono, fecha_inicio, fecha_fin, OID_EO) VALUES
+(41, 'amina.diop@oficios.tg', '+22892990011', '2025-10-01', NULL, 101),
+(59, 'komla.tossou@oficios.tg', '+22892990022', '2025-10-01', NULL, 101);
+
+INSERT INTO Estudiante_B (OID, Correo, Telefono, QueEstudia, Destino, fecha_inicio, fecha_fin, becado) VALUES
+(42, 'kofi.agbeko@univ-lome.tg', '+22891889900', 'Ingeniería Agrícola', 'Universidad de Lomé', '2025-09-01', '2029-06-30', 105);
+
+-- -------------------------------------------------------------------------
+-- 4. CONTRATOS (RC04, RC06, RC07, RC08, RC10, RN02)
+-- -------------------------------------------------------------------------
+INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A) VALUES
+(1613, 40.00, '2025-01-01', NULL, 45, 46),          -- RC07: Carlos Ruiz -> Youssef Traoré (pago parcial)
+(1614, 30.00, '2025-02-01', NULL, 47, 48),          -- RC07: Elena Morales -> Afiavi Kouassi (impago total)
+(1615, 30.00, '2021-01-01', NULL, 38, 49),          -- RC08: Javier Ruiz -> Sena Kpegba
+(1616, 30.00, '2023-01-01', '2025-12-31', 56, 55),  -- RN02: Histórico cerrado (Juan Pérez -> Mamadou Kone)
+(1617, 30.00, '2026-01-01', NULL, 57, 55),          -- RN02: Vigente (Marta López -> Mamadou Kone)
+(1618, 30.00, '2024-09-01', NULL, 51, 39);          -- RC04: Sofía Martín -> Bakari Sow
+
+INSERT INTO ContratoTrabajador (OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID_EO, OID_AM) VALUES
+(912, 410.00, '2024-09-01', NULL, 40, NULL, 108),          -- RC04: Ama Tetteh (Apadrinamiento Lomé)
+(913, 390.00, '2022-01-01', '2024-12-31', 43, 101, NULL),  -- RC06: Paul Yao histórico cerrado en 2024
+(914, 440.00, '2025-01-01', NULL, 43, 101, NULL),          -- RC06: Paul Yao vigente en Escuela_Oficios
+(915, 430.00, '2024-09-01', NULL, 44, NULL, 103),          -- RC06: Mireille Akakpo vigente en Apadrinamiento
+(916, 180.00, '2026-01-01', NULL, 52, 107, NULL);          -- RC10: Kwami Mensah (Escuela_Oficios Sokodé)
+
+-- -------------------------------------------------------------------------
+-- 5. CURSOS, ASIGNATURAS, DOCENCIA Y CALIFICACIONES (RC04, RC05, RC06)
+-- -------------------------------------------------------------------------
+INSERT INTO Curso (OID, Titulo, escuelaOficio) VALUES
+(206, 'Carpintería', 101),
+(207, 'Soldadura y Metalurgia', 101);
+
+INSERT INTO AsignaturaOficios (OID, titulo) VALUES
+(307, 'Corte y Ensamblaje'),
+(308, 'Seguridad en Taller'),
+(309, 'Soldadura'),
+(310, 'Dibujo Técnico');
+
+INSERT INTO ContieneAAsignatura (OID_CA, OID_C, OID_AO) VALUES
+(7, 206, 307),
+(8, 206, 308),
+(9, 207, 309),
+(10, 207, 310);
+
+INSERT INTO NotaOficios (OID, nota, OID_AO, OID_EO) VALUES
+(412, 9.00, 307, 41), -- RC05: Amina Diop - Corte y Ensamblaje
+(413, 8.00, 308, 41); -- RC05: Amina Diop - Seguridad en Taller
+
+INSERT INTO TrabajaEnOficios (OID, OID_AO, OID_T) VALUES
+(507, 309, 43), -- RC06: Paul Yao - Soldadura
+(508, 310, 43); -- RC06: Paul Yao - Dibujo Técnico
+
+INSERT INTO AsignaturaApadrinado (OID, titulo) VALUES
+(605, 'Matemáticas 3'),
+(606, 'Francés 2'),
+(607, 'Lectura Básica');
+
+INSERT INTO TrabajaEnApadrinado (OID, OID_AP, OID_T) VALUES
+(705, 605, 40), -- RC04: Ama Tetteh - Matemáticas 3
+(706, 606, 40), -- RC04: Ama Tetteh - Francés 2
+(707, 607, 44); -- RC06: Mireille Akakpo - Lectura Básica
+
+INSERT INTO NotaApadrinado (OID, nota, OID_A, OID_AP) VALUES
+(813, 8.00, 39, 605), -- RC04: Bakari Sow - Matemáticas 3
+(814, 9.00, 39, 606); -- RC04: Bakari Sow - Francés 2
+
+-- -------------------------------------------------------------------------
+-- 6. MOVIMIENTOS ECONÓMICOS, PROYECTOS Y MARKETING (RC01, RC02, RC07, RC09, RC10)
+-- -------------------------------------------------------------------------
+-- RC01 (agosto 2026) y RC10 (septiembre-noviembre 2026)
+INSERT INTO SueldoPagado (OID, cantidad, fecha, OID_T, OID_EO, OID_AM) VALUES
+(1016, 120.00, '2026-08-31', 2, NULL, 103),  -- RC01: Gasto sueldo Apadrinamiento Kpalimé
+(1017, 150.00, '2026-08-31', 1, 101, NULL),  -- RC01: Gasto sueldo Escuela_Oficios Lomé
+(1018, 180.00, '2026-09-30', 52, 107, NULL), -- RC10: Kwami Mensah sep (conforme)
+(1019, 180.00, '2026-10-31', 52, 107, NULL), -- RC10: Kwami Mensah oct (conforme)
+(1020, 150.00, '2026-11-30', 52, 107, NULL); -- RC10: Kwami Mensah nov (-30 EUR discrepancia)
+
+-- RC02: Proyecto "Aula de Informática" (Sokodé)
+INSERT INTO Proyecto (OID, titulo, contenido, capitalEstimado, fecha_inicio, fecha_fin) VALUES
+(1106, 'Aula de Informática', 'Dotación de equipos informáticos e instalación eléctrica en la escuela de Sokodé.', 6000.00, '2026-07-01', NULL);
+
+INSERT INTO ContieneAProyecto (OID, OID_P, OID_EO, OID_B, OID_AM) VALUES
+(1206, 1106, 107, NULL, NULL);
+
+-- Actividades para RC01 (agosto 2026) y RC02 (julio 2026)
+INSERT INTO ActividadProyecto (OID, titulo, descripcion, coste, fecha_inicio, fecha_fin) VALUES
+(1308, 'Material escolar agosto Kpalimé', 'Lote de cuadernos y material básico para el curso.', 200.00, '2026-08-15', '2026-08-20'),
+(1309, 'Mantenimiento de taller agosto Lomé', 'Revisión y reposición de herramientas de taller.', 100.00, '2026-08-18', '2026-08-22'),
+(1310, 'Compra de Equipos', 'Adquisición de puestos informáticos completos.', 3000.00, '2026-07-15', '2026-07-25'),
+(1311, 'Instalación Eléctrica', 'Adecuación eléctrica y cableado del aula.', 1200.00, '2026-07-20', '2026-07-30');
+
+INSERT INTO ContieneAActividadesProyecto (OID, OID_P, OID_AP) VALUES
+(1408, 1102, 1308), -- RC01 -> Proyecto de Apadrinamiento Kpalimé (103)
+(1409, 1101, 1309), -- RC01 -> Proyecto de Escuela_Oficios Lomé (101)
+(1410, 1106, 1310), -- RC02 -> Aula de Informática
+(1411, 1106, 1311); -- RC02 -> Aula de Informática
+
+-- Aportaciones para RC01 (agosto 2026) y RC02 (julio 2026)
+INSERT INTO Aportacion_B (OID, cantidad, fecha, OID_P, OID_Be) VALUES
+(1510, 500.00, '2026-08-10', 1102, 8),   -- RC01: Ingreso proyecto Apadrinamiento Kpalimé (103)
+(1511, 400.00, '2026-08-12', 1101, 23),  -- RC01: Ingreso proyecto Escuela_Oficios Lomé (101)
+(1512, 2500.00, '2026-07-05', 1106, 8),  -- RC02: Fundación Horizonte Sur S.L.
+(1513, 2000.00, '2026-07-10', 1106, 38); -- RC02: Javier Ruiz
+
+-- Pagos para RC01 (agosto 2026), RC07 (pago parcial de Carlos Ruiz) y pagos al corriente nov 2026
+INSERT INTO Pago (OID, cantidad, fecha, OID_Be) VALUES
+(1716, 30.00, '2026-08-05', 6),  -- RC01: Ingreso cuota Apadrinamiento Kpalimé (103)
+(1717, 15.00, '2026-11-10', 45), -- RC07: Pago parcial de Carlos Ruiz (15 EUR de 40 EUR)
+(1718, 30.00, '2026-11-04', 38), -- RC08: Pago al corriente de Sena Kpegba
+(1719, 30.00, '2026-11-04', 57), -- RN02: Pago al corriente de Mamadou Kone
+(1720, 30.00, '2026-11-04', 51); -- RC04: Pago al corriente de Bakari Sow
+
+INSERT INTO TienePago (OID, OID_Pa, OID_A) VALUES
+(1816, 1716, 9),
+(1817, 1717, 46),
+(1818, 1718, 49),
+(1819, 1719, 55),
+(1820, 1720, 39);
+
+-- Acciones de marketing para RC09 (Laura Gómez contactando dentro de franja horaria)
+INSERT INTO AccionesMarketing (OID, hora, fecha, contenido, metodoComunicacion, valoracion_E, OID_E, OID_Be) VALUES
+(1908, '11:15:00', '2026-11-18', 'Campaña de fidelización en franja de mañana (10:00-13:00).', 'Teléfono', 'MUY_BIEN', 50, 45),
+(1909, '18:30:00', '2026-11-18', 'Campaña de fidelización en franja de tarde (17:00-20:00).', 'Teléfono', 'BIEN', 50, 51);
