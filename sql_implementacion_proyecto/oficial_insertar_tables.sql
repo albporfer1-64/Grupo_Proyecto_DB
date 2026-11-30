@@ -255,23 +255,14 @@ INSERT INTO ContieneAProyecto (OID, OID_P, OID_EO, OID_B, OID_AM) VALUES
 (1204, 1104, NULL, 102, NULL),
 (1205, 1105, NULL, NULL, 106);
 
-INSERT INTO ActividadProyecto (OID, titulo, descripcion, coste, fecha_inicio, fecha_fin) VALUES
-(1301, 'Compra de paneles fotovoltaicos', 'Adquisición e importación de 12 paneles solares.', 6500.00, '2026-02-01', '2026-03-15'),
-(1302, 'Montaje de red eléctrica e internet', 'Cableado estructurado del aula.', 3200.00, '2026-04-01', '2026-05-10'),
-(1303, 'Equipamiento de cocina industrial', 'Fogones de gas y menaje para 150 niños.', 4100.00, '2026-03-10', '2026-04-20'),
-(1304, 'Perforación y entubado de pozo', 'Excavación a 60 metros y tubería de PVC.', 5800.00, '2026-03-01', '2026-04-15'),
-(1305, 'Instalación de bomba solar', 'Bomba sumergible y depósito elevado de 5000L.', 3400.00, '2026-05-01', '2026-06-10'),
-(1306, 'Mobiliario para habitaciones', 'Literas, escritorios y armarios para becados.', 7500.00, '2026-05-15', '2026-07-01'),
-(1307, 'Compra de libros y estanterías', 'Lote de 500 libros de primaria y mobiliario de lectura.', 2800.00, '2026-06-01', '2026-07-20');
-
-INSERT INTO ContieneAActividadesProyecto (OID, OID_P, OID_AP) VALUES
-(1401, 1101, 1301),
-(1402, 1101, 1302),
-(1403, 1102, 1303),
-(1404, 1103, 1304),
-(1405, 1103, 1305),
-(1406, 1104, 1306),
-(1407, 1105, 1307);
+INSERT INTO ActividadProyecto (OID, titulo, descripcion, coste, fecha_inicio, fecha_fin, OID_P) VALUES
+(1301, 'Compra de paneles fotovoltaicos', 'Adquisición e importación de 12 paneles solares.', 6500.00, '2026-02-01', '2026-03-15', 1101),
+(1302, 'Montaje de red eléctrica e internet', 'Cableado estructurado del aula.', 3200.00, '2026-04-01', '2026-05-10', 1101),
+(1303, 'Equipamiento de cocina industrial', 'Fogones de gas y menaje para 150 niños.', 4100.00, '2026-03-10', '2026-04-20', 1102),
+(1304, 'Perforación y entubado de pozo', 'Excavación a 60 metros y tubería de PVC.', 5800.00, '2026-03-01', '2026-04-15', 1103),
+(1305, 'Instalación de bomba solar', 'Bomba sumergible y depósito elevado de 5000L.', 3400.00, '2026-05-01', '2026-06-10', 1103),
+(1306, 'Mobiliario para habitaciones', 'Literas, escritorios y armarios para becados.', 7500.00, '2026-05-15', '2026-07-01', 1104),
+(1307, 'Compra de libros y estanterías', 'Lote de 500 libros de primaria y mobiliario de lectura.', 2800.00, '2026-06-01', '2026-07-20', 1105);
 
 INSERT INTO Aportacion_B (OID, cantidad, fecha, OID_P, OID_Be) VALUES
 (1501, 5000.00, '2026-01-20', 1101, 8),
@@ -536,17 +527,11 @@ INSERT INTO ContieneAProyecto (OID, OID_P, OID_EO, OID_B, OID_AM) VALUES
 (1206, 1106, 107, NULL, NULL);
 
 -- Actividades para RC01 (agosto 2026) y RC02 (julio 2026)
-INSERT INTO ActividadProyecto (OID, titulo, descripcion, coste, fecha_inicio, fecha_fin) VALUES
-(1308, 'Material escolar agosto Kpalimé', 'Lote de cuadernos y material básico para el curso.', 200.00, '2026-08-15', '2026-08-20'),
-(1309, 'Mantenimiento de taller agosto Lomé', 'Revisión y reposición de herramientas de taller.', 100.00, '2026-08-18', '2026-08-22'),
-(1310, 'Compra de Equipos', 'Adquisición de puestos informáticos completos.', 3000.00, '2026-07-15', '2026-07-25'),
-(1311, 'Instalación Eléctrica', 'Adecuación eléctrica y cableado del aula.', 1200.00, '2026-07-20', '2026-07-30');
-
-INSERT INTO ContieneAActividadesProyecto (OID, OID_P, OID_AP) VALUES
-(1408, 1102, 1308), -- RC01 -> Proyecto de Apadrinamiento Kpalimé (103)
-(1409, 1101, 1309), -- RC01 -> Proyecto de Escuela_Oficios Lomé (101)
-(1410, 1106, 1310), -- RC02 -> Aula de Informática
-(1411, 1106, 1311); -- RC02 -> Aula de Informática
+INSERT INTO ActividadProyecto (OID, titulo, descripcion, coste, fecha_inicio, fecha_fin, OID_P) VALUES
+(1308, 'Material escolar agosto Kpalimé', 'Lote de cuadernos y material básico para el curso.', 200.00, '2026-08-15', '2026-08-20',1102),
+(1309, 'Mantenimiento de taller agosto Lomé', 'Revisión y reposición de herramientas de taller.', 100.00, '2026-08-18', '2026-08-22', 1101),
+(1310, 'Compra de Equipos', 'Adquisición de puestos informáticos completos.', 3000.00, '2026-07-15', '2026-07-25', 1106),
+(1311, 'Instalación Eléctrica', 'Adecuación eléctrica y cableado del aula.', 1200.00, '2026-07-20', '2026-07-30', 1106);
 
 -- Aportaciones para RC01 (agosto 2026) y RC02 (julio 2026)
 INSERT INTO Aportacion_B (OID, cantidad, fecha, OID_P, OID_Be) VALUES

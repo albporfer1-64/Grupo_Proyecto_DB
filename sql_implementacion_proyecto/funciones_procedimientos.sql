@@ -311,10 +311,9 @@ BEGIN
     -- Gastos por actividades de los proyectos de la misión
     SELECT IFNULL(SUM(ap.coste), 0) INTO v_coste_actividades
     FROM ActividadProyecto ap
-    WHERE ap.OID IN (
-        SELECT caap.OID_AP
-        FROM ContieneAActividadesProyecto caap
-        JOIN ContieneAProyecto cap ON caap.OID_P = cap.OID_P
+    WHERE ap.OID_P IN (
+        SELECT cap.OID_P
+        FROM ContieneAProyecto cap
         WHERE cap.OID_EO = p_OID_Mision OR cap.OID_B = p_OID_Mision OR cap.OID_AM = p_OID_Mision
     )
     AND (p_Anio IS NULL OR YEAR(ap.fecha_inicio) = p_Anio)

@@ -13,7 +13,6 @@ DROP TABLE IF EXISTS TienePago;
 DROP TABLE IF EXISTS ContratoPadrino;
 DROP TABLE IF EXISTS Pago;
 DROP TABLE IF EXISTS Aportacion_B;
-DROP TABLE IF EXISTS ContieneAActividadesProyecto;
 DROP TABLE IF EXISTS ActividadProyecto;
 DROP TABLE IF EXISTS ContieneAProyecto;
 DROP TABLE IF EXISTS Proyecto;
@@ -266,16 +265,11 @@ CREATE TABLE ActividadProyecto (
     descripcion TEXT,
     coste DECIMAL(10, 2),
     fecha_inicio DATE,
-    fecha_fin DATE
+    fecha_fin DATE,
+    OID_P INT,
+    FOREIGN KEY (OID_P) REFERENCES Proyecto(OID)
 );
 
-CREATE TABLE ContieneAActividadesProyecto (
-    OID INT PRIMARY KEY,
-    OID_P INT,
-    OID_AP INT,
-    FOREIGN KEY (OID_P) REFERENCES Proyecto(OID),
-    FOREIGN KEY (OID_AP) REFERENCES ActividadProyecto(OID)
-);
 
 CREATE TABLE Aportacion_B (
     OID INT PRIMARY KEY,

@@ -68,10 +68,9 @@ LEFT JOIN (
     GROUP BY OID_P
 ) ap ON p.OID = ap.OID_P
 LEFT JOIN (
-    SELECT caap.OID_P, SUM(actp.coste) AS Coste_Ejecutado
-    FROM ContieneAActividadesProyecto caap
-    JOIN ActividadProyecto actp ON caap.OID_AP = actp.OID
-    GROUP BY caap.OID_P
+    SELECT OID_P, SUM(coste) AS Coste_Ejecutado
+    FROM ActividadProyecto
+    GROUP BY OID_P
 ) act ON p.OID = act.OID_P
 WHERE p.OID = 1106;
 
@@ -82,9 +81,8 @@ JOIN Persona per ON ab.OID_Be = per.OID
 WHERE ab.OID_P = 1106
 UNION ALL
 SELECT 'RC02 - Actividad' AS Tipo, actp.titulo AS Concepto, actp.coste AS Importe, actp.fecha_inicio
-FROM ContieneAActividadesProyecto caap
-JOIN ActividadProyecto actp ON caap.OID_AP = actp.OID
-WHERE caap.OID_P = 1106;
+FROM ActividadProyecto actp
+WHERE actp.OID_P = 1106;
 
 
 -- -------------------------------------------------------------------------

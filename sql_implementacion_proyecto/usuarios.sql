@@ -2,9 +2,9 @@
 -- GESTIÓN DE USUARIOS, ROLES Y PERMISOS (BD: practica)
 -- Orden de ejecución:
 --   1. Tablas y triggers
---   2. funciones_procedimientos_2.sql
---   3. consultas.sql (14 vistas V_C* + 4 vistas V_Benefactor_*)
---   4. usuarios.sql (este archivo, conectado como root)
+--   2. funciones_procedimientos_3.sql
+--   3. consultas_2.sql (14 vistas V_C* + 4 vistas V_Benefactor_*)
+--   4. usuarios_2.sql (este archivo, conectado como root)
 -- =========================================================================
 
 -- Limpieza previa de usuarios y roles
@@ -44,7 +44,6 @@ GRANT SELECT ON practica.Becados TO 'contable_ong'@'localhost';
 GRANT SELECT ON practica.Proyecto TO 'contable_ong'@'localhost';
 GRANT SELECT ON practica.ContieneAProyecto TO 'contable_ong'@'localhost';
 GRANT SELECT ON practica.ActividadProyecto TO 'contable_ong'@'localhost';
-GRANT SELECT ON practica.ContieneAActividadesProyecto TO 'contable_ong'@'localhost';
 
 -- Gestión de cobros, contratos, aportaciones y nóminas (sin DELETE para preservar histórico)
 GRANT SELECT, INSERT, UPDATE ON practica.Benefactor TO 'contable_ong'@'localhost';
@@ -97,7 +96,6 @@ GRANT SELECT, INSERT, UPDATE ON practica.TrabajaEnApadrinado TO 'gestor_misiones
 GRANT SELECT, INSERT, UPDATE ON practica.Proyecto TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ContieneAProyecto TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ActividadProyecto TO 'gestor_misiones'@'localhost';
-GRANT SELECT, INSERT, UPDATE ON practica.ContieneAActividadesProyecto TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ContratoPadrino TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ContratoTrabajador TO 'gestor_misiones'@'localhost';
 
@@ -143,7 +141,6 @@ GRANT SELECT ON practica.Apadrinamiento TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.Escuela_Oficios TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.Becados TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.ContieneAProyecto TO 'marketing_ong'@'localhost';
-GRANT SELECT ON practica.ContieneAActividadesProyecto TO 'marketing_ong'@'localhost';
 
 -- Registro de campañas/llamadas y actualización de contenidos de proyectos para la web
 GRANT SELECT, INSERT, UPDATE ON practica.AccionesMarketing TO 'marketing_ong'@'localhost';
@@ -227,7 +224,6 @@ GRANT SELECT ON practica.Apadrinamiento TO 'coordinador_togo'@'localhost';
 GRANT SELECT ON practica.Becados TO 'coordinador_togo'@'localhost';
 GRANT SELECT ON practica.Proyecto TO 'coordinador_togo'@'localhost';
 GRANT SELECT ON practica.ContieneAProyecto TO 'coordinador_togo'@'localhost';
-GRANT SELECT ON practica.ContieneAActividadesProyecto TO 'coordinador_togo'@'localhost';
 GRANT SELECT ON practica.NotaOficios TO 'coordinador_togo'@'localhost';
 GRANT SELECT ON practica.NotaApadrinado TO 'coordinador_togo'@'localhost';
 

@@ -169,8 +169,7 @@ SELECT
     ap.fecha_inicio AS Fecha_Inicio,
     ap.fecha_fin AS Fecha_Fin
 FROM Proyecto p
-LEFT JOIN ContieneAActividadesProyecto cap ON p.OID = cap.OID_P
-LEFT JOIN ActividadProyecto ap ON cap.OID_AP = ap.OID
+LEFT JOIN ActividadProyecto ap ON p.OID = ap.OID_P
 ORDER BY p.titulo, ap.fecha_inicio;
 
 -- -------------------------------------------------------------------------

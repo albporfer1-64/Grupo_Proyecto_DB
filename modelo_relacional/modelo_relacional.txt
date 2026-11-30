@@ -97,8 +97,8 @@ Nivel 5_final:
             PK(OID), FK(OID_P)/Proyecto, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento, FK(B)/Becados                
 
     ActividadProyecto: 
-        ActividadProyecto(OID, titulo, descripcion, coste, fecha_inicio, fecha_fin)
-            PK(OID), AK(titulo)      
+        ActividadProyecto(OID, titulo, descripcion, coste, fecha_inicio, fecha_fin, OID_P)
+            PK(OID), AK(titulo), FK(OID_P)/Proyecto      
 
     ContieneAActividadesProyecto:
         ContieneAActividadesProyecto(OID, OID_P, OID_AP)
