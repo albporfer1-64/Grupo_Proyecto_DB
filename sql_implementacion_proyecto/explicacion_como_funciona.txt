@@ -1,17 +1,12 @@
-Este archivo deberá eliminarse antes de la entrega oficial; es para tener un breve entendimiento de lo que tenemos 
-antes y que cosas deberíamos cambiar, añadir o quitar.
+Orden de ejecución en una instancia de pruebas de MariaDB
 
-El archivo oficial_crear_tables es el primero a implementar para la creación base de todos las tablas.
+1. oficial_crear_tables.sql recrea la base practica.
+2. oficial_insertar_tables.sql carga los datos de muestra e históricos.
+3. triggers.sql instala las reglas y controles de integridad para operaciones posteriores.
+4. funciones_procedimientos.sql instala las rutinas usadas por las consultas.
+5. consultas.sql crea las vistas.
+6. usuarios.sql recrea las cuentas de prueba y sus privilegios.
 
-El archivo oficial_insertar_tables es el segundo en implementarse (se implementa mucho antes de los triggers para que al querer 
-insertar información como el historial de antiguos becados no se quede bloqueado al ser los apadrinados ya mayores de 18 años en 
-la fecha actual). A este archivo habrá que añadirle muchísima más información que insertar, para facilitar la comprobación del 
-buen funcionamiento de la base de datos.
-
-El archivo triggers sería el siguiente archivo a implementar, para establecer las normativas del negocio
-
-En el archivo de comprobacion_crear_tables deberá implementarse después de el archivo de triggers si o si, porque si no dichos
-movimientos no se bloquearan y podrá insertarse información errónea en los archivos.
-
-El archivo funciones_procedimientos deberá ejecutarse antes que el de consultas, este contiene las funciones como cambiar padrino. Este archivo,
-al igual que el de consultas debe desarrollarse todavía aún más. 
+Después se ejecuta escenarios_prueba.sql. La batería comprobacion_crear_tables.sql
+incluye errores deliberados y se ejecuta en una conexión nueva con el cliente
+MariaDB y la opción --force. El README describe los resultados esperados.

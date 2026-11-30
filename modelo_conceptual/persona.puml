@@ -1,4 +1,4 @@
-@startuml hola
+@startuml persona
 skinparam classAttributeIconSize 0
 
 class Persona{
@@ -67,7 +67,7 @@ class Apadrinado{
 }
 
 'Regla de negocio 03:
-note "RN03\n Cualquier individuo \n que esté siendo ayudado económicamente \n en ese momento, no puede pertenecer \n a ninguna otra clase persona." as RN04
+note "RN03\n Cualquier individuo \n que esté siendo ayudado económicamente \n en ese momento, no puede pertenecer \n a ninguna otra clase persona." as RN03
 RN03 .. Estudiante_B
 RN03 .. Apadrinado
 RN03 .. Estudiante_O

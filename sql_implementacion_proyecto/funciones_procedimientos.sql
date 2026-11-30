@@ -3,7 +3,7 @@ USE practica;
 DELIMITER //
 
 -- =========================================================================
--- PROCEDIMIENTOS DEL PROYECTO (P01 - P05)
+-- PROCEDIMIENTOS DEL PROYECTO (P01 - P06)
 -- =========================================================================
 
 -- P01: Alta segura y atómica de un nuevo apadrinado junto con su persona y contrato inicial
@@ -102,10 +102,17 @@ BEGIN
     END;
 
     START TRANSACTION;
+        IF p_Fecha_Fin_Anterior IS NULL OR p_Fecha_Inicio_Nuevo IS NULL
+           OR p_Fecha_Fin_Anterior >= p_Fecha_Inicio_Nuevo THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El contrato anterior debe terminar antes de que comience el nuevo.';
+        END IF;
         -- 1. Cerramos el contrato vigente anterior (si lo hubiera)
         UPDATE ContratoPadrino 
         SET fecha_fin = p_Fecha_Fin_Anterior 
-        WHERE OID_A = p_OID_Apadrinado AND (fecha_fin IS NULL OR fecha_fin >= CURRENT_DATE);
+        WHERE OID_A = p_OID_Apadrinado
+          AND fecha_inicio <= p_Fecha_Fin_Anterior
+          AND (fecha_fin IS NULL OR fecha_fin > p_Fecha_Fin_Anterior);
         
         -- 2. Abrimos el nuevo contrato (TRG_RN02 validará que no quede ninguno duplicado)
         INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
@@ -144,9 +151,13 @@ BEGIN
     DECLARE v_correo VARCHAR(150);
     DECLARE v_nombre_apadrinado VARCHAR(255);
     DECLARE v_cuota DECIMAL(10, 2);
-    DECLARE v_pagado DECIMAL(10, 2);
+    DECLARE v_pagado DECIMAL(14, 2);
     DECLARE v_pendiente DECIMAL(10, 2);
     DECLARE v_mensaje_alerta VARCHAR(255);
+    DECLARE v_inicio_mes DATE;
+    DECLARE v_fin_mes DATE;
+    DECLARE v_inicio_contrato DATE;
+    DECLARE v_fin_contrato DATE;
 
     DECLARE cur_contratos_vigentes CURSOR FOR
         SELECT 
@@ -157,15 +168,27 @@ BEGIN
             b.telefono,
             b.correo,
             CONCAT(pa.nombre, ' ', pa.apellidos),
-            cp.aportacion
+            cp.aportacion,
+            cp.fecha_inicio,
+            cp.fecha_fin
         FROM ContratoPadrino cp
         JOIN Benefactor b ON cp.OID_Be = b.OID
         JOIN Persona pb ON b.OID = pb.OID
         JOIN Apadrinado a ON cp.OID_A = a.OID
         JOIN Persona pa ON a.OID = pa.OID
-        WHERE cp.fecha_fin IS NULL OR cp.fecha_fin >= CURRENT_DATE;
+        WHERE cp.fecha_inicio <= v_fin_mes
+          AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= v_inicio_mes)
+        ORDER BY cp.OID;
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin_cursor = TRUE;
+
+    IF p_mes IS NULL OR p_mes NOT BETWEEN 1 AND 12
+       OR p_anio IS NULL OR p_anio NOT BETWEEN 1000 AND 9999 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Indica un mes (1-12) y un año válidos.';
+    END IF;
+
+    SET v_inicio_mes = DATE_ADD(MAKEDATE(p_anio, 1), INTERVAL (p_mes - 1) MONTH);
+    SET v_fin_mes = LAST_DAY(v_inicio_mes);
 
     DROP TEMPORARY TABLE IF EXISTS TMP_Alertas_Impago;
     CREATE TEMPORARY TABLE TMP_Alertas_Impago (
@@ -175,7 +198,7 @@ BEGIN
         Correo VARCHAR(150),
         Apadrinado VARCHAR(255),
         Cuota_Acordada DECIMAL(10, 2),
-        Cantidad_Pagada DECIMAL(10, 2),
+        Cantidad_Pagada DECIMAL(14, 2),
         Saldo_Pendiente DECIMAL(10, 2),
         Aviso VARCHAR(255)
     );
@@ -186,19 +209,19 @@ BEGIN
         FETCH cur_contratos_vigentes INTO 
             v_id_contrato, v_id_benefactor, v_id_apadrinado,
             v_nombre_padrino, v_telefono, v_correo,
-            v_nombre_apadrinado, v_cuota;
+            v_nombre_apadrinado, v_cuota, v_inicio_contrato, v_fin_contrato;
 
         IF v_fin_cursor THEN
             LEAVE bucle_contratos;
         END IF;
 
-        SELECT IFNULL(SUM(p.cantidad), 0) INTO v_pagado
+        SELECT COALESCE(SUM(tp.importe), 0) INTO v_pagado
         FROM Pago p
         JOIN TienePago tp ON p.OID = tp.OID_Pa
-        WHERE p.OID_Be = v_id_benefactor
-          AND tp.OID_A = v_id_apadrinado
-          AND MONTH(p.fecha) = p_mes
-          AND YEAR(p.fecha) = p_anio;
+        WHERE p.OID_Be = v_id_benefactor AND tp.OID_A = v_id_apadrinado
+          AND p.fecha BETWEEN v_inicio_mes AND v_fin_mes
+          AND p.fecha >= v_inicio_contrato
+          AND (v_fin_contrato IS NULL OR p.fecha <= v_fin_contrato);
 
         IF v_pagado < v_cuota THEN
             SET v_pendiente = v_cuota - v_pagado;
@@ -230,6 +253,45 @@ BEGIN
 END //
 
 
+-- P06: Avisos de cierre de apadrinamiento por edad o fecha de fin (RC08)
+DROP PROCEDURE IF EXISTS PROC_Avisar_Fin_Apadrinamiento //
+CREATE PROCEDURE PROC_Avisar_Fin_Apadrinamiento(IN p_fecha_revision DATE, IN p_dias INT)
+READS SQL DATA
+BEGIN
+    IF p_fecha_revision IS NULL OR p_dias IS NULL OR p_dias < 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Indica una fecha de revisión y un número de días no negativo.';
+    END IF;
+
+    SELECT
+        'RC08' AS Escenario,
+        CONCAT(pa.nombre, ' ', pa.apellidos) AS Apadrinado,
+        pa.fechaNacimiento,
+        DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR) AS Fecha_Cumple_18,
+        LEAST(DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR),
+              COALESCE(a.fechaFinApadrinado, DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR))) AS Fecha_Prevista_Cierre,
+        DATEDIFF(LEAST(DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR),
+              COALESCE(a.fechaFinApadrinado, DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR))),
+              p_fecha_revision) AS Dias_Restantes,
+        am.Titulo AS Mision_Actual,
+        am.Localidad,
+        CONCAT(pb.nombre, ' ', pb.apellidos) AS Padrino_Vigente,
+        eo_loc.Titulo AS Opcion_Escuela_Oficios_Misma_Localidad,
+        (SELECT GROUP_CONCAT(Titulo ORDER BY OID SEPARATOR ' / ') FROM Becados) AS Opciones_Becados,
+        'AVISO PREVENTIVO RC08: Planificar cierre de apadrinamiento y posible transición.' AS Alerta
+    FROM Apadrinado a
+    JOIN Persona pa          ON a.OID = pa.OID
+    JOIN Apadrinamiento am   ON a.OID_AM = am.OID
+    LEFT JOIN ContratoPadrino cp ON a.OID = cp.OID_A
+        AND cp.fecha_inicio <= p_fecha_revision
+        AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= p_fecha_revision)
+    LEFT JOIN Persona pb          ON cp.OID_Be = pb.OID
+    LEFT JOIN Escuela_Oficios eo_loc ON eo_loc.Localidad = am.Localidad
+    WHERE LEAST(DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR),
+                COALESCE(a.fechaFinApadrinado, DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR)))
+          BETWEEN p_fecha_revision AND DATE_ADD(p_fecha_revision, INTERVAL p_dias DAY)
+    ORDER BY Dias_Restantes, pa.apellidos, pa.nombre, eo_loc.Titulo;
+END //
+
 -- =========================================================================
 -- FUNCIONES DEL PROYECTO (F01 - F06)
 -- =========================================================================
@@ -249,16 +311,19 @@ BEGIN
         FROM NotaOficios no
         JOIN Estudiante_O eo ON no.OID_EO = eo.OID
         WHERE no.OID_AO = p_OID_Asignatura
+          AND eo.fecha_inicio <= CURRENT_DATE
           AND (eo.fecha_fin IS NULL OR eo.fecha_fin >= CURRENT_DATE);
     ELSEIF p_Tipo_Mision = 'APADRINAMIENTO' THEN
         SELECT AVG(na.nota) INTO v_media
         FROM NotaApadrinado na
         JOIN Apadrinado a ON na.OID_A = a.OID
+        JOIN Persona p ON a.OID = p.OID
         WHERE na.OID_AP = p_OID_Asignatura
-          AND (a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= CURRENT_DATE);
+          AND (a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= CURRENT_DATE)
+          AND DATE_ADD(p.fechaNacimiento, INTERVAL 18 YEAR) > CURRENT_DATE;
     END IF;
 
-    RETURN IFNULL(v_media, 0.00);
+    RETURN v_media;
 END //
 
 -- F02: Calcular recaudación, gastos o balance de una misión concreta (mensual si p_Mes tiene valor, anual si p_Mes es NULL)
@@ -278,17 +343,22 @@ BEGIN
     DECLARE v_recaudacion DECIMAL(12, 2) DEFAULT 0.00;
     DECLARE v_gastos DECIMAL(12, 2) DEFAULT 0.00;
 
-    -- Ingresos por cuotas de apadrinamiento vinculadas a la misión
-    SELECT IFNULL(SUM(p.cantidad), 0) INTO v_pagos_padrinos
+    IF (SELECT COUNT(*) FROM (
+        SELECT OID FROM Apadrinamiento WHERE OID = p_OID_Mision
+        UNION ALL SELECT OID FROM Escuela_Oficios WHERE OID = p_OID_Mision
+        UNION ALL SELECT OID FROM Becados WHERE OID = p_OID_Mision
+    ) AS misiones) <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El OID debe identificar una única misión.';
+    END IF;
+
+    -- La misión recibe solo los importes asignados a sus apadrinados.
+    SELECT COALESCE(SUM(tp.importe), 0) INTO v_pagos_padrinos
     FROM Pago p
-    WHERE p.OID IN (
-        SELECT tp.OID_Pa
-        FROM TienePago tp
-        JOIN Apadrinado a ON tp.OID_A = a.OID
-        WHERE a.OID_AM = p_OID_Mision
-    )
-    AND (p_Anio IS NULL OR YEAR(p.fecha) = p_Anio)
-    AND (p_Mes IS NULL OR MONTH(p.fecha) = p_Mes);
+    JOIN TienePago tp ON tp.OID_Pa = p.OID
+    JOIN Apadrinado a ON a.OID = tp.OID_A
+    WHERE a.OID_AM = p_OID_Mision
+      AND (p_Anio IS NULL OR YEAR(p.fecha) = p_Anio)
+      AND (p_Mes IS NULL OR MONTH(p.fecha) = p_Mes);
 
     -- Ingresos por aportaciones a proyectos de la misión
     SELECT IFNULL(SUM(ab.cantidad), 0) INTO v_aportaciones_proy
@@ -322,12 +392,18 @@ BEGIN
     SET v_recaudacion = v_pagos_padrinos + v_aportaciones_proy;
     SET v_gastos = v_sueldos + v_coste_actividades;
 
+    IF p_Mes IS NOT NULL AND p_Mes NOT BETWEEN 1 AND 12 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El mes debe estar entre 1 y 12.';
+    END IF;
+
     IF p_Concepto = 'RECAUDACION' THEN
         RETURN v_recaudacion;
     ELSEIF p_Concepto = 'GASTOS' THEN
         RETURN v_gastos;
-    ELSE
+    ELSEIF p_Concepto = 'BALANCE' THEN
         RETURN v_recaudacion - v_gastos;
+    ELSE
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Concepto de balance no válido.';
     END IF;
 END //
 
@@ -370,12 +446,18 @@ BEGIN
     SET v_recaudacion = v_pagos_totales + v_aportaciones_totales;
     SET v_gastos = v_sueldos_totales + v_actividades_totales;
 
+    IF p_Mes IS NOT NULL AND p_Mes NOT BETWEEN 1 AND 12 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El mes debe estar entre 1 y 12.';
+    END IF;
+
     IF p_Concepto = 'RECAUDACION' THEN
         RETURN v_recaudacion;
     ELSEIF p_Concepto = 'GASTOS' THEN
         RETURN v_gastos;
-    ELSE
+    ELSEIF p_Concepto = 'BALANCE' THEN
         RETURN v_recaudacion - v_gastos;
+    ELSE
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Concepto de balance no válido.';
     END IF;
 END //
 
@@ -406,7 +488,7 @@ BEGIN
     RETURN v_total_alumnos;
 END //
 
--- F05: Calcular la nota media actual de un alumno concreto (utilizada en C06)
+-- F05: Calcular la media de todas las notas registradas para una persona
 DROP FUNCTION IF EXISTS FUNC_Calcular_Media_Alumno //
 CREATE FUNCTION FUNC_Calcular_Media_Alumno(
     p_OID_Alumno INT
@@ -422,25 +504,25 @@ BEGIN
         SELECT nota FROM NotaOficios WHERE OID_EO = p_OID_Alumno
     ) AS notas_alumno;
 
-    RETURN IFNULL(v_media, 0.00);
+    RETURN v_media;
 END //
 
--- F06: Calcular el porcentaje de financiación alcanzado respecto al capital estimado de un proyecto (utilizada en C07)
+-- F06: Calcular el porcentaje de financiación alcanzado respecto al capital estimado de un proyecto (utilizada en C15)
 DROP FUNCTION IF EXISTS FUNC_Porcentaje_Financiacion_Proyecto //
 CREATE FUNCTION FUNC_Porcentaje_Financiacion_Proyecto(
     p_OID_Proyecto INT
-) RETURNS DECIMAL(5, 2)
+) RETURNS DECIMAL(24, 2)
 READS SQL DATA
 BEGIN
     DECLARE v_estimado DECIMAL(12, 2);
     DECLARE v_recaudado DECIMAL(12, 2);
 
-    SELECT capitalEstimado INTO v_estimado
+    SELECT MAX(capitalEstimado) INTO v_estimado
     FROM Proyecto
     WHERE OID = p_OID_Proyecto;
 
-    IF v_estimado IS NULL OR v_estimado = 0 THEN
-        RETURN 0.00;
+    IF v_estimado IS NULL OR v_estimado <= 0 THEN
+        RETURN NULL;
     END IF;
 
     SELECT IFNULL(SUM(cantidad), 0) INTO v_recaudado

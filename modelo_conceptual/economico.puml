@@ -1,4 +1,4 @@
-@startuml hola
+@startuml economico
 hide methods
 skinparam classAttributeIconSize 0
 
@@ -44,7 +44,7 @@ Mision "1"--"*" SueldoPagado
 SueldoPagado "*"--"1" Trabajador
 Mision "1"-up-"*" ContratoTrabajador
 ContratoTrabajador "*"--"1" Trabajador
-Proyecto *--"*" ActividadProyecto
+Proyecto "1" *-- "0..*" ActividadProyecto
 
 'Subclases de Mision:
 Mision <|-- EscuelaDeOficios
@@ -100,6 +100,10 @@ class Pago{
     fecha DATE
 }
 
+class TienePago{
+    importe DECIMAL
+}
+
 class ContratoPadrino{
     aportacion INT
     fechaInicio DATE
@@ -115,6 +119,7 @@ class SueldoPagado{
 Apadrinamiento "1"--"*" Apadrinado
 Benefactor "1"--"*" Pago
 Pago "*"--"*" Apadrinado
+(Pago, Apadrinado) .. TienePago
 Benefactor "1"--"*" ContratoPadrino
 Apadrinado "1"--"*" ContratoPadrino
 Benefactor "*"--"*" Proyecto

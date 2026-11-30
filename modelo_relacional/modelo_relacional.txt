@@ -1,4 +1,4 @@
-Nivel 0_nuevo:
+Nivel 0:
     Persona:
         Persona(OID, nombre, apellidos, fechaNacimiento)
             PK(OID)
@@ -31,7 +31,7 @@ Nivel 2:
             PK(OID), FK(OID_AM)/Apadrinamiento, FK(OID)/Persona
 
 
-Nivel 3 (TODO):
+Nivel 3:
     AsignaturaOficios:
         AsignaturaOficios(OID, titulo)
             PK(OID) 
@@ -45,6 +45,11 @@ Nivel 3 (TODO):
             PK(OID), AK(correo), AK(telefono), FK(OID)/Persona, FK(OID_EO)/Escuela_Oficios
 
 
+    MatriculaOficios:
+        MatriculaOficios(OID_EO, OID_C)
+            PK(OID_EO, OID_C), FK(OID_EO)/Estudiante_O, FK(OID_C)/Curso
+            El estudiante y el curso pertenecen a la misma Escuela_Oficios.
+
     NotaOficios:
         NotaOficios(OID, nota, OID_AO, OID_EO)
             PK(OID), FK(OID_AO)/AsignaturaOficios, FK(OID_EO)/Estudiante_O        
@@ -56,7 +61,7 @@ Nivel 3 (TODO):
 
     TrabajaEnOficios:
         TrabajaEnOficios(OID, OID_AO, OID_T)
-            PK(OID), FK(OID_AO)/AsignaturaOficios, FK(OID_T)/Trabajador        
+            PK(OID), AK(OID_AO, OID_T), FK(OID_AO)/AsignaturaOficios, FK(OID_T)/Trabajador
 
     AsignaturaApadrinado:
         AsignaturaApadrinado(OID, titulo)
@@ -64,13 +69,13 @@ Nivel 3 (TODO):
 
     TrabajaEnApadrinado:
         TrabajaEnApadrinado(OID, OID_AP, OID_T)
-            PK(OID), FK(OID_AP)/AsignaturaApadrinado, FK(OID_T)/Trabajador
+            PK(OID), AK(OID_AP, OID_T), FK(OID_AP)/AsignaturaApadrinado, FK(OID_T)/Trabajador
 
     NotaApadrinado:
         NotaApadrinado(OID, nota, OID_A, OID_AP)
             PK(OID), FK(OID_A)/Apadrinado, FK(OID_AP)/AsignaturaApadrinado           
 
-Nivel 4_nuevo:
+Nivel 4:
     Benefactor:
         Benefactor(OID, NIF, telefono, horasPosiblesLlamadas, correo, individuo, cuenta_bancaria)
             PK(OID), AK(NIF), AK(cuenta_bancaria), AK(telefono), AK(correo), FK(OID)/Persona
@@ -79,7 +84,7 @@ Nivel 4_nuevo:
         Empleado(OID, NIF, correo, telefono, rol)
             PK(OID), AK(NIF), AK(correo), AK(telefono), FK(OID)/Persona                        
 
-Nivel 5_final:
+Nivel 5:
     ContratoTrabajador:
         ContratoTrabajador(OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID_EO, OID_AM)
             PK(OID), FK(OID_T)/Trabajador, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento             
@@ -94,15 +99,12 @@ Nivel 5_final:
 
     ContieneAProyecto:
         ContieneAProyecto(OID, OID_P,  OID_EO, OID_B, OID_AM) 
-            PK(OID), FK(OID_P)/Proyecto, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento, FK(B)/Becados                
+            PK(OID), FK(OID_P)/Proyecto, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento, FK(OID_B)/Becados
+            Un vínculo por pareja proyecto–misión. Exactamente uno de OID_EO, OID_B y OID_AM tiene valor.
 
     ActividadProyecto: 
         ActividadProyecto(OID, titulo, descripcion, coste, fecha_inicio, fecha_fin, OID_P)
             PK(OID), AK(titulo), FK(OID_P)/Proyecto      
-
-    ContieneAActividadesProyecto:
-        ContieneAActividadesProyecto(OID, OID_P, OID_AP)
-            PK(OID), FK(OID_P)/Proyecto, FK(OID_AP)/ActividadProyecto
 
     Aportacion_B:
         Aportacion_B(OID, cantidad, fecha, OID_P, OID_Be)
@@ -113,12 +115,13 @@ Nivel 5_final:
             PK(OID), FK(OID_Be)/Benefactor
 
     TienePago:
-        TienePago(OID, OID_Pa, OID_A)
-            PK(OID), FK(OID_Pa)/Pago, FK(OID_A)/Apadrinado                 
+        TienePago(OID, OID_Pa, OID_A, importe)
+            PK(OID), AK(OID_Pa, OID_A), FK(OID_Pa)/Pago, FK(OID_A)/Apadrinado
+            El importe es positivo y la suma de las asignaciones no supera la cantidad del pago.
 
     ContratoPadrino:
         ContratoPadrino(OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
-            PK(OID), OID_Be/Benefecator, OID_A/Apadrinado 
+            PK(OID), FK(OID_Be)/Benefactor, FK(OID_A)/Apadrinado
     
     AccionesMarketing:
         AccionesMarketing(OID, hora, fecha, contenido, metodoComunicacion, valoracion_E, OID_E, OID_Be)

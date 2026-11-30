@@ -1,16 +1,16 @@
 @startuml
 object "escuela : EscuelaDeOficios" as escuela {
-  titulo = "Oficios Kpalimé"
-  localidad = "Kpalimé"
+  titulo = "Centro Politécnico Atachiarare"
+  localidad = "Lomé"
   descripcion = "Formación profesional"
 }
 object "amina : Estudiante_O" as amina {
   nombre = "Amina"
   apellidos = "Diop"
-  fechaNacimiento = "2005-06-14"
-  correo = "amina.diop@alumnos.tg"
+  fechaNacimiento = "2005-03-20"
+  correo = "amina.diop@oficios.tg"
   telefono = 228445566
-  fecha_inicio = "2024-09-15"
+  fecha_inicio = "2025-10-01"
   fecha_fin = NULL
 }
 object "cursoCarp : Curso" as cursoCarp {
@@ -29,24 +29,25 @@ object "nota2 : NotaOficios" as nota2 {
   nota = 8
 }
 object "misionBecas : Becados" as misionBecas {
-  titulo = "Becas Universitarias Togo"
+  titulo = "Becas de Grado Superior Lomé"
   localidad = "Lomé"
   descripcion = "Ayudas para estudios superiores"
 }
 object "kofi : Estudiante_B" as kofi {
   nombre = "Kofi"
   apellidos = "Agbeko"
-  fechaNacimiento = "2004-02-20"
-  correo = "kofi.agbeko@univ.tg"
+  fechaNacimiento = "2004-11-11"
+  correo = "kofi.agbeko@univ-lome.tg"
   telefono = 228556677
   QueEstudia = "Ingeniería Agrícola"
   destino = "Universidad de Lomé"
-  fecha_inicio = "2023-09-01"
-  fecha_fin = NULL
+  fecha_inicio = "2025-09-01"
+  fecha_fin = "2029-06-30"
 }
 
 escuela -- amina
 escuela -- cursoCarp
+amina -- cursoCarp : matrícula
 cursoCarp -- asigCorte
 cursoCarp -- asigSeg
 amina -- nota1

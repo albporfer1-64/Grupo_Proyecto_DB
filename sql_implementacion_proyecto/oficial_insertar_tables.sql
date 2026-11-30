@@ -167,6 +167,11 @@ INSERT INTO Estudiante_O (OID, correo, telefono, fecha_inicio, fecha_fin, OID_EO
 (33, 'tete.lawson@oficios.tg', '+22892778899', '2025-10-01', NULL, 104),
 (34, 'enyonam.atayi@oficios.tg', '+22892889900', '2025-10-01', '2027-07-15', 104);
 
+-- Matrículas de la muestra según los cursos de las asignaturas de su expediente.
+INSERT INTO MatriculaOficios (OID_EO, OID_C) VALUES
+(13, 201), (14, 202), (31, 201), (32, 202), (32, 203),
+(33, 204), (33, 205), (34, 204), (34, 205);
+
 -- ==========================================
 -- NIVEL 6: DOCENCIA, NOTAS Y SUELDOS PAGADOS
 -- ==========================================
@@ -293,19 +298,19 @@ INSERT INTO Pago (OID, cantidad, fecha, OID_Be) VALUES
 (1711, 30.00, '2025-12-01', 6),
 (1712, 35.00, '2025-12-02', 5);
 
-INSERT INTO TienePago (OID, OID_Pa, OID_A) VALUES
-(1801, 1701, 9),
-(1802, 1702, 10),
-(1803, 1703, 25),
-(1804, 1704, 26),
-(1805, 1705, 27),
-(1806, 1706, 28),
-(1807, 1707, 9),
-(1808, 1708, 10),
-(1809, 1709, 25),
-(1810, 1710, 26),
-(1811, 1711, 9),
-(1812, 1712, 10);
+INSERT INTO TienePago (OID, OID_Pa, OID_A, importe) VALUES
+(1801, 1701, 9, 30.00),
+(1802, 1702, 10, 35.00),
+(1803, 1703, 25, 30.00),
+(1804, 1704, 26, 40.00),
+(1805, 1705, 27, 35.00),
+(1806, 1706, 28, 30.00),
+(1807, 1707, 9, 30.00),
+(1808, 1708, 10, 35.00),
+(1809, 1709, 25, 30.00),
+(1810, 1710, 26, 40.00),
+(1811, 1711, 9, 30.00),
+(1812, 1712, 10, 35.00);
 
 INSERT INTO AccionesMarketing (OID, hora, fecha, contenido, metodoComunicacion, valoracion_E, OID_E, OID_Be) VALUES
 (1901, '18:30:00', '2026-10-15', 'Llamada de seguimiento trimestral y envío de notas de Amara.', 'Teléfono', 'MUY_BIEN', 4, 6),
@@ -346,10 +351,10 @@ INSERT INTO Pago (OID, cantidad, fecha, OID_Be) VALUES
 (1714, 35.00, '2026-11-02', 8),
 (1715, 30.00, '2026-11-01', 6);
 
-INSERT INTO TienePago (OID, OID_Pa, OID_A) VALUES
-(1813, 1713, 35),
-(1814, 1714, 36),
-(1815, 1715, 37);
+INSERT INTO TienePago (OID, OID_Pa, OID_A, importe) VALUES
+(1813, 1713, 35, 35.00),
+(1814, 1714, 36, 35.00),
+(1815, 1715, 37, 30.00);
 
 
 -- =========================================================================
@@ -362,7 +367,7 @@ INSERT INTO TienePago (OID, OID_Pa, OID_A) VALUES
 -- -------------------------------------------------------------------------
 UPDATE ContratoPadrino SET aportacion = 25.00 WHERE OID = 1612;
 UPDATE Pago SET cantidad = 55.00 WHERE OID = 1701;
-UPDATE TienePago SET OID_Pa = 1701 WHERE OID = 1815;
+UPDATE TienePago SET OID_Pa = 1701, importe = 25.00 WHERE OID = 1815;
 DELETE FROM Pago WHERE OID = 1715;
 
 -- -------------------------------------------------------------------------
@@ -474,6 +479,9 @@ INSERT INTO Curso (OID, Titulo, escuelaOficio) VALUES
 (206, 'Carpintería', 101),
 (207, 'Soldadura y Metalurgia', 101);
 
+INSERT INTO MatriculaOficios (OID_EO, OID_C) VALUES
+(41, 206); -- RC05: Amina Diop, Carpintería
+
 INSERT INTO AsignaturaOficios (OID, titulo) VALUES
 (307, 'Corte y Ensamblaje'),
 (308, 'Seguridad en Taller'),
@@ -548,12 +556,12 @@ INSERT INTO Pago (OID, cantidad, fecha, OID_Be) VALUES
 (1719, 30.00, '2026-11-04', 57), -- RN02: Pago al corriente de Mamadou Kone
 (1720, 30.00, '2026-11-04', 51); -- RC04: Pago al corriente de Bakari Sow
 
-INSERT INTO TienePago (OID, OID_Pa, OID_A) VALUES
-(1816, 1716, 9),
-(1817, 1717, 46),
-(1818, 1718, 49),
-(1819, 1719, 55),
-(1820, 1720, 39);
+INSERT INTO TienePago (OID, OID_Pa, OID_A, importe) VALUES
+(1816, 1716, 9, 30.00),
+(1817, 1717, 46, 15.00),
+(1818, 1718, 49, 30.00),
+(1819, 1719, 55, 30.00),
+(1820, 1720, 39, 30.00);
 
 -- Acciones de marketing para RC09 (Laura Gómez contactando dentro de franja horaria)
 INSERT INTO AccionesMarketing (OID, hora, fecha, contenido, metodoComunicacion, valoracion_E, OID_E, OID_Be) VALUES

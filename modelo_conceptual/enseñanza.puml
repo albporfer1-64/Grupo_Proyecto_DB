@@ -1,4 +1,4 @@
-@startuml hola
+@startuml enseñanza
 hide methods
 skinparam classAttributeIconSize 0
 
@@ -69,6 +69,7 @@ Trabajador "1..*"--"*" AsignaturaOficios
 Estudiante_O "*"-right-"1" EscuelaDeOficios
 Estudiante_O "*"--"*" AsignaturaOficios
 Curso "*"--"*" AsignaturaOficios
+Estudiante_O "0..*" -- "0..*" Curso : se matricula en
 Trabajador "1..*"--"*" AsignaturaApadrinado
 Apadrinado "*"--"*" AsignaturaApadrinado
 

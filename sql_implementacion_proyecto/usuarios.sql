@@ -2,9 +2,9 @@
 -- GESTIÓN DE USUARIOS, ROLES Y PERMISOS (BD: practica)
 -- Orden de ejecución:
 --   1. Tablas y triggers
---   2. funciones_procedimientos_3.sql
---   3. consultas_2.sql (14 vistas V_C* + 4 vistas V_Benefactor_*)
---   4. usuarios_2.sql (este archivo, conectado como root)
+--   2. funciones_procedimientos.sql
+--   3. consultas.sql (14 vistas V_C* + 4 vistas V_Benefactor_*)
+--   4. usuarios.sql (este archivo, conectado como root)
 -- =========================================================================
 
 -- Limpieza previa de usuarios y roles
@@ -16,6 +16,7 @@ DROP USER IF EXISTS 'profesor_ong'@'localhost';
 DROP USER IF EXISTS 'coordinador_togo'@'localhost';
 DROP USER IF EXISTS 'benefactor_ong'@'localhost';
 DROP USER IF EXISTS '12345678A'@'localhost';
+DROP USER IF EXISTS '30987654L'@'localhost';
 DROP ROLE IF EXISTS 'rol_benefactor';
 
 
@@ -27,7 +28,7 @@ DROP ROLE IF EXISTS 'rol_benefactor';
 -- 1. ADMINISTRADOR / DIRECCIÓN: control total sobre la base de datos
 -- -------------------------------------------------------------------------
 CREATE USER 'admin_ong'@'localhost' IDENTIFIED BY 'AdminOng2026!';
-GRANT ALL PRIVILEGES ON practica.* TO 'admin_ong'@'localhost' WITH GRANT OPTION;
+GRANT ALL PRIVILEGES ON practica.* TO 'admin_ong'@'localhost';
 
 -- -------------------------------------------------------------------------
 -- 2. CONTABLE / TESORERÍA: gestión económica, pagos, gastos, contratos e impagos
@@ -83,11 +84,14 @@ GRANT SELECT, INSERT, UPDATE ON practica.Apadrinado TO 'gestor_misiones'@'localh
 GRANT SELECT, INSERT, UPDATE ON practica.Trabajador TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Estudiante_O TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Estudiante_B TO 'gestor_misiones'@'localhost';
-GRANT SELECT, INSERT, UPDATE ON practica.Benefactor TO 'gestor_misiones'@'localhost';
+GRANT SELECT (OID, NIF, telefono, horasPosiblesLlamadas, correo, individuo),
+      INSERT, UPDATE (NIF, telefono, horasPosiblesLlamadas, correo, individuo)
+ON practica.Benefactor TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Apadrinamiento TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Escuela_Oficios TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Becados TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Curso TO 'gestor_misiones'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON practica.MatriculaOficios TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaOficios TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaApadrinado TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ContieneAAsignatura TO 'gestor_misiones'@'localhost';
@@ -122,6 +126,7 @@ GRANT EXECUTE ON PROCEDURE practica.PROC_Alta_Apadrinado_Segura TO 'gestor_misio
 GRANT EXECUTE ON PROCEDURE practica.PROC_Alta_Trabajador_Segura TO 'gestor_misiones'@'localhost';
 GRANT EXECUTE ON PROCEDURE practica.PROC_Cambiar_Padrino TO 'gestor_misiones'@'localhost';
 GRANT EXECUTE ON PROCEDURE practica.PROC_Nuevo_Contrato_Trabajador TO 'gestor_misiones'@'localhost';
+GRANT EXECUTE ON PROCEDURE practica.PROC_Avisar_Fin_Apadrinamiento TO 'gestor_misiones'@'localhost';
 GRANT EXECUTE ON FUNCTION practica.FUNC_Media_Asignatura TO 'gestor_misiones'@'localhost';
 GRANT EXECUTE ON FUNCTION practica.FUNC_Alumnos_Por_Profesor TO 'gestor_misiones'@'localhost';
 GRANT EXECUTE ON FUNCTION practica.FUNC_Calcular_Media_Alumno TO 'gestor_misiones'@'localhost';
@@ -134,9 +139,8 @@ CREATE USER 'marketing_ong'@'localhost' IDENTIFIED BY 'Marketing2026!';
 
 -- Consulta de directorio de contactos y estructura de misiones
 GRANT SELECT ON practica.Persona TO 'marketing_ong'@'localhost';
-GRANT SELECT ON practica.Benefactor TO 'marketing_ong'@'localhost';
+GRANT SELECT (OID, NIF, telefono, horasPosiblesLlamadas, correo) ON practica.Benefactor TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.Empleado TO 'marketing_ong'@'localhost';
-GRANT SELECT ON practica.Apadrinado TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.Apadrinamiento TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.Escuela_Oficios TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.Becados TO 'marketing_ong'@'localhost';
@@ -148,7 +152,6 @@ GRANT SELECT, INSERT, UPDATE ON practica.Proyecto TO 'marketing_ong'@'localhost'
 GRANT SELECT, INSERT, UPDATE ON practica.ActividadProyecto TO 'marketing_ong'@'localhost';
 
 -- Vistas de comunicación y difusión
-GRANT SELECT ON practica.V_C01_Apadrinados_Benefactores TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.V_C09_Actividades_Por_Proyecto TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.V_C11_Historial_Acciones_Marketing TO 'marketing_ong'@'localhost';
 GRANT SELECT ON practica.V_C12_Misiones_Por_Localidad TO 'marketing_ong'@'localhost';
@@ -175,6 +178,7 @@ GRANT SELECT ON practica.Trabajador TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.Escuela_Oficios TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.Apadrinamiento TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.Curso TO 'profesor_ong'@'localhost';
+GRANT SELECT ON practica.MatriculaOficios TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.AsignaturaOficios TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.AsignaturaApadrinado TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.ContieneAAsignatura TO 'profesor_ong'@'localhost';
@@ -210,6 +214,7 @@ GRANT SELECT, INSERT, UPDATE ON practica.Persona TO 'coordinador_togo'@'localhos
 GRANT SELECT, INSERT, UPDATE ON practica.Apadrinado TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Estudiante_O TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Curso TO 'coordinador_togo'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON practica.MatriculaOficios TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaOficios TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaApadrinado TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ContieneAAsignatura TO 'coordinador_togo'@'localhost';
@@ -238,6 +243,7 @@ GRANT SELECT ON practica.V_C13_Asignaturas_Profesores_Media TO 'coordinador_togo
 GRANT SELECT ON practica.V_C14_Apadrinados_Tutor_Media TO 'coordinador_togo'@'localhost';
 
 -- Rutinas de seguimiento académico (F01, F04, F05)
+GRANT EXECUTE ON PROCEDURE practica.PROC_Avisar_Fin_Apadrinamiento TO 'coordinador_togo'@'localhost';
 GRANT EXECUTE ON FUNCTION practica.FUNC_Media_Asignatura TO 'coordinador_togo'@'localhost';
 GRANT EXECUTE ON FUNCTION practica.FUNC_Alumnos_Por_Profesor TO 'coordinador_togo'@'localhost';
 GRANT EXECUTE ON FUNCTION practica.FUNC_Calcular_Media_Alumno TO 'coordinador_togo'@'localhost';
@@ -261,13 +267,14 @@ GRANT SELECT ON practica.V_Benefactor_Mis_Comunicaciones TO 'rol_benefactor';
 
 -- Usuario genérico de consulta pública
 CREATE USER 'benefactor_ong'@'localhost' IDENTIFIED BY 'Benefactor2026!';
-GRANT 'rol_benefactor' TO 'benefactor_ong'@'localhost';
-SET DEFAULT ROLE 'rol_benefactor' TO 'benefactor_ong'@'localhost';
+GRANT SELECT ON practica.V_C09_Actividades_Por_Proyecto TO 'benefactor_ong'@'localhost';
+GRANT SELECT ON practica.V_C12_Misiones_Por_Localidad TO 'benefactor_ong'@'localhost';
+GRANT SELECT ON practica.V_C15_Proyectos_Financiacion_Pendiente TO 'benefactor_ong'@'localhost';
 
 -- Usuario padrino real de prueba (sustituir '12345678A' por un NIF real de Benefactor)
-CREATE USER '12345678A'@'localhost' IDENTIFIED BY 'Padrino2026!';
-GRANT 'rol_benefactor' TO '12345678A'@'localhost';
-SET DEFAULT ROLE 'rol_benefactor' TO '12345678A'@'localhost';
+CREATE USER '30987654L'@'localhost' IDENTIFIED BY 'Padrino2026!';
+GRANT 'rol_benefactor' TO '30987654L'@'localhost';
+SET DEFAULT ROLE 'rol_benefactor' FOR '30987654L'@'localhost';
 
 -- Aplicar todos los cambios
 FLUSH PRIVILEGES;

@@ -3,7 +3,7 @@ object "lucia : Benefactor" as lucia {
   nombre = "Lucía"
   apellidos = "Fernández"
   fechaNacimiento = "1984-06-22"
-  NIF = "44556677C"
+  NIF = "30987654L"
   telefono = 644555666
   horasPosiblesLlamadas = "16:00-19:00"
   correo = "lucia.fdez@email.com"
@@ -42,7 +42,7 @@ object "contrato2 : ContratoPadrino" as c2 {
 }
 object "pagoMensual : Pago" as pago {
   cantidad = 55
-  fecha = "2026-11-02"
+  fecha = "2026-11-01"
 }
 
 lucia -- c1
@@ -50,8 +50,16 @@ c1 -- amara
 lucia -- c2
 c2 -- mawuena
 lucia -- pago
-pago -- amara
-pago -- mawuena
+object "asignacion1 : TienePago" as tp1 {
+  importe = 30
+}
+object "asignacion2 : TienePago" as tp2 {
+  importe = 25
+}
+pago -- tp1
+tp1 -- amara
+pago -- tp2
+tp2 -- mawuena
 
 note "Auditoría RC03:\nCuotas vigentes: 30 + 25 = 55 EUR\nPago registrado y trazado: 55 EUR\nEstado: Cuadrado" as N3
 N3 .. pago

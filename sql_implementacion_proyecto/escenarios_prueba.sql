@@ -1,5 +1,8 @@
 USE practica;
 
+-- Fecha de referencia para consultar el histórico de la muestra.
+SET @fecha_escenarios = DATE('2026-11-29');
+
 -- =========================================================================
 -- ARCHIVO DE VALIDACIÓN DE ESCENARIOS DE PRUEBA - PROYECTO ATACHIARARE
 -- Cubre: RC01 - RC10 (Requisitos de Conducta) y RN01 - RN03 (Reglas de Negocio)
@@ -19,18 +22,17 @@ USE practica;
 -- -------------------------------------------------------------------------
 SELECT
     'RC01' AS Escenario,
-    m.OID AS OID_Mision,
-    m.Tipo_Mision,
-    m.Titulo,
-    m.Localidad,
-    FUNC_Balance_Mision(m.OID, 'RECAUDACION', 2026, 8) AS Ingresos_EUR,
-    FUNC_Balance_Mision(m.OID, 'GASTOS', 2026, 8)      AS Gastos_EUR,
-    FUNC_Balance_Mision(m.OID, 'BALANCE', 2026, 8)     AS Balance_EUR
-FROM (
-    SELECT OID, 'Apadrinamiento' AS Tipo_Mision, Titulo, Localidad FROM Apadrinamiento WHERE OID = 103
-    UNION ALL
-    SELECT OID, 'Escuela_Oficios' AS Tipo_Mision, Titulo, Localidad FROM Escuela_Oficios WHERE OID = 101
-) m
+    ID_Mision AS OID_Mision,
+    CASE WHEN Tipo_Mision = 'Escuela de Oficios' THEN 'Escuela_Oficios'
+         ELSE Tipo_Mision END AS Tipo_Mision,
+    Titulo,
+    Localidad,
+    FUNC_Balance_Mision(ID_Mision, 'RECAUDACION', 2026, 8) AS Ingresos_EUR,
+    FUNC_Balance_Mision(ID_Mision, 'GASTOS', 2026, 8) AS Gastos_EUR,
+    FUNC_Balance_Mision(ID_Mision, 'BALANCE', 2026, 8) AS Balance_EUR
+FROM V_C12_Misiones_Por_Localidad
+WHERE (ID_Mision = 103 AND Tipo_Mision = 'Apadrinamiento')
+   OR (ID_Mision = 101 AND Tipo_Mision = 'Escuela de Oficios')
 UNION ALL
 SELECT
     'RC01' AS Escenario,
@@ -40,7 +42,8 @@ SELECT
     'Todas' AS Localidad,
     FUNC_Balance_Global_Misiones('RECAUDACION', 2026, 8),
     FUNC_Balance_Global_Misiones('GASTOS', 2026, 8),
-    FUNC_Balance_Global_Misiones('BALANCE', 2026, 8);
+    FUNC_Balance_Global_Misiones('BALANCE', 2026, 8)
+ORDER BY OID_Mision DESC;
 
 
 -- -------------------------------------------------------------------------
@@ -98,18 +101,22 @@ SELECT
     pg.cantidad AS Pago_Conjunto_EUR,
     COUNT(DISTINCT tp.OID_A) AS Num_Apadrinados_Cubiertos,
     GROUP_CONCAT(
-        CONCAT(pa.nombre, ' ', pa.apellidos, ' (', cp.aportacion, ' EUR)')
+        CONCAT(pa.nombre, ' ', pa.apellidos, ' (', tp.importe, ' EUR asignados / ',
+               COALESCE(CAST(cp.aportacion AS CHAR), 'sin contrato'), ' EUR pactados)')
         ORDER BY pa.OID SEPARATOR ' + '
     ) AS Detalle_Contratos,
+    SUM(tp.importe) AS Importe_Distribuido,
     SUM(cp.aportacion) AS Suma_Cuotas_Comprometidas,
-    (pg.cantidad - SUM(cp.aportacion)) AS Diferencia_Auditoria
+    pg.cantidad - SUM(tp.importe) AS Importe_Sin_Asignar,
+    SUM(tp.importe - cp.aportacion) AS Diferencia_Respecto_A_Cuotas
 FROM Pago pg
 JOIN Persona pb          ON pg.OID_Be = pb.OID
 JOIN TienePago tp        ON pg.OID = tp.OID_Pa
 JOIN Persona pa          ON tp.OID_A = pa.OID
-JOIN ContratoPadrino cp  ON cp.OID_Be = pg.OID_Be
+LEFT JOIN ContratoPadrino cp ON cp.OID_Be = pg.OID_Be
                         AND cp.OID_A = tp.OID_A
-                        AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= CURRENT_DATE)
+                        AND cp.fecha_inicio <= pg.fecha
+                        AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= pg.fecha)
 WHERE pg.OID = 1701
 GROUP BY pg.OID, pb.nombre, pb.apellidos, pg.fecha, pg.cantidad;
 
@@ -153,14 +160,16 @@ SELECT
     eo_m.Titulo AS Mision,
     c.Titulo AS Curso_O_Estudios,
     ao.titulo AS Asignatura_O_Destino,
-    CAST(no_t.nota AS CHAR) AS Nota_O_Vigencia
+    CAST(no_t.nota AS CHAR) AS Nota,
+    eo.fecha_inicio AS Fecha_Inicio, eo.fecha_fin AS Fecha_Fin
 FROM Estudiante_O eo
 JOIN Persona p               ON eo.OID = p.OID
 JOIN Escuela_Oficios eo_m    ON eo.OID_EO = eo_m.OID
-JOIN NotaOficios no_t        ON eo.OID = no_t.OID_EO
-JOIN AsignaturaOficios ao    ON no_t.OID_AO = ao.OID
-JOIN ContieneAAsignatura caa ON ao.OID = caa.OID_AO
-JOIN Curso c                 ON caa.OID_C = c.OID
+LEFT JOIN MatriculaOficios mo ON mo.OID_EO = eo.OID
+LEFT JOIN Curso c              ON mo.OID_C = c.OID
+LEFT JOIN ContieneAAsignatura caa ON caa.OID_C = c.OID
+LEFT JOIN AsignaturaOficios ao ON ao.OID = caa.OID_AO
+LEFT JOIN NotaOficios no_t     ON no_t.OID_EO = eo.OID AND no_t.OID_AO = ao.OID
 WHERE eo.OID = 41
 
 UNION ALL
@@ -171,7 +180,8 @@ SELECT
     b_m.Titulo AS Mision,
     eb.QueEstudia AS Curso_O_Estudios,
     eb.Destino AS Asignatura_O_Destino,
-    CONCAT(eb.fecha_inicio, ' a ', IFNULL(CAST(eb.fecha_fin AS CHAR), 'Vigente')) AS Nota_O_Vigencia
+    NULL AS Nota,
+    eb.fecha_inicio AS Fecha_Inicio, eb.fecha_fin AS Fecha_Fin
 FROM Estudiante_B eb
 JOIN Persona p  ON eb.OID = p.OID
 JOIN Becados b_m ON eb.becado = b_m.OID
@@ -203,7 +213,8 @@ LEFT JOIN AsignaturaOficios ao     ON teo.OID_AO = ao.OID
 LEFT JOIN TrabajaEnApadrinado tea  ON t.OID = tea.OID_T AND ct.OID_AM IS NOT NULL
 LEFT JOIN AsignaturaApadrinado aa  ON tea.OID_AP = aa.OID
 WHERE t.OID IN (43, 44)
-  AND (ct.fecha_fin IS NULL OR ct.fecha_fin >= CURRENT_DATE)
+  AND ct.fecha_inicio <= @fecha_escenarios
+  AND (ct.fecha_fin IS NULL OR ct.fecha_fin >= @fecha_escenarios)
 ORDER BY Trabajador, Asignatura_Impartida;
 
 
@@ -221,30 +232,7 @@ CALL PROC_Revisar_Impagos_Mes(11, 2026);
 -- Esperado: Detecta a Sena Kpegba (cumple 18 el 2026-12-15) con contrato vigente
 --           en Kpalimé y sugiere transición a Escuela_Oficios (Kpalimé) o Becados.
 -- -------------------------------------------------------------------------
-SET @fecha_revision_rc08 = DATE('2026-11-29');
-
-SELECT
-    'RC08' AS Escenario,
-    CONCAT(pa.nombre, ' ', pa.apellidos) AS Apadrinado,
-    pa.fechaNacimiento,
-    DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR) AS Fecha_Cumple_18,
-    DATEDIFF(DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR), @fecha_revision_rc08) AS Dias_Restantes,
-    am.Titulo AS Mision_Actual,
-    am.Localidad,
-    CONCAT(pb.nombre, ' ', pb.apellidos) AS Padrino_Vigente,
-    eo_loc.Titulo AS Opcion_Escuela_Oficios_Misma_Localidad,
-    'Programa Impulso Universitario Togo / Becas de Grado Superior Lomé' AS Opcion_Becados,
-    'AVISO PREVENTIVO RC08: Planificar cierre de apadrinamiento y posible transición.' AS Alerta
-FROM Apadrinado a
-JOIN Persona pa          ON a.OID = pa.OID
-JOIN Apadrinamiento am   ON a.OID_AM = am.OID
-JOIN ContratoPadrino cp  ON a.OID = cp.OID_A AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= @fecha_revision_rc08)
-JOIN Persona pb          ON cp.OID_Be = pb.OID
-LEFT JOIN Escuela_Oficios eo_loc ON eo_loc.Localidad = am.Localidad
-WHERE a.fechaFinApadrinado IS NULL
-  AND DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR)
-      BETWEEN @fecha_revision_rc08 AND DATE_ADD(@fecha_revision_rc08, INTERVAL 30 DAY);
-
+CALL PROC_Avisar_Fin_Apadrinamiento(@fecha_escenarios, 30);
 
 -- -------------------------------------------------------------------------
 -- ESCENARIO RC09: Planificación de campañas respetando disponibilidad horaria
@@ -265,6 +253,7 @@ SELECT
              TIME(TRIM(SUBSTRING_INDEX(b.horasPosiblesLlamadas, '-', 1)))
              AND TIME(TRIM(SUBSTRING_INDEX(b.horasPosiblesLlamadas, '-', -1)))
         THEN 'RESPETA FRANJA HORARIA'
+        WHEN b.horasPosiblesLlamadas IS NULL THEN 'SIN FRANJA REGISTRADA'
         ELSE 'FUERA DE FRANJA'
     END AS Verificacion_Horario
 FROM AccionesMarketing amk
@@ -301,7 +290,8 @@ JOIN Trabajador t         ON sp.OID_T = t.OID
 JOIN Persona p            ON t.OID = p.OID
 JOIN ContratoTrabajador ct ON ct.OID_T = t.OID
                           AND ct.OID_EO = sp.OID_EO
-                          AND (ct.fecha_fin IS NULL OR ct.fecha_fin >= CURRENT_DATE)
+                          AND ct.fecha_inicio <= sp.fecha
+                          AND (ct.fecha_fin IS NULL OR ct.fecha_fin >= sp.fecha)
 JOIN Escuela_Oficios eo   ON sp.OID_EO = eo.OID
 WHERE sp.OID_T = 52
 ORDER BY sp.fecha;
@@ -321,7 +311,9 @@ SELECT
     CONCAT(pb.nombre, ' ', pb.apellidos) AS Benefactor,
     cp.fecha_inicio,
     cp.fecha_fin,
-    IF(cp.fecha_fin IS NULL OR cp.fecha_fin >= CURRENT_DATE, 'VIGENTE', 'HISTORICO') AS Estado
+    CASE WHEN cp.fecha_inicio > @fecha_escenarios THEN 'PENDIENTE'
+         WHEN cp.fecha_fin IS NULL OR cp.fecha_fin >= @fecha_escenarios THEN 'VIGENTE'
+         ELSE 'HISTORICO' END AS Estado
 FROM ContratoPadrino cp
 JOIN Persona pa ON cp.OID_A = pa.OID
 JOIN Persona pb ON cp.OID_Be = pb.OID
@@ -336,10 +328,17 @@ BEGIN
     DECLARE v_error BOOLEAN DEFAULT FALSE;
     DECLARE v_msg   VARCHAR(255) DEFAULT '';
 
-    DECLARE CONTINUE HANDLER FOR SQLEXCEPTION
+    -- Solo los errores de negocio (SIGNAL 45000) pueden contar como rechazos previstos.
+    DECLARE CONTINUE HANDLER FOR SQLSTATE '45000'
     BEGIN
         GET DIAGNOSTICS CONDITION 1 v_msg = MESSAGE_TEXT;
         SET v_error = TRUE;
+    END;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
     END;
 
     DROP TEMPORARY TABLE IF EXISTS TMP_Resultados_RN;
@@ -383,7 +382,7 @@ BEGIN
         'RN01 - Caso inválido (Yao Mensah, 19 años -> Apadrinado)',
         'BLOQUEADO',
         IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error, 'OK', 'FALLO'),
+        IF(v_error AND v_msg LIKE 'RN01:%', 'OK', 'FALLO'),
         v_msg
     );
 
@@ -402,7 +401,7 @@ BEGIN
         'RN02 - Caso inválido (2º contrato vigente Mamadou Kone)',
         'BLOQUEADO',
         IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error, 'OK', 'FALLO'),
+        IF(v_error AND v_msg LIKE 'RN02:%', 'OK', 'FALLO'),
         v_msg
     );
 
@@ -438,7 +437,7 @@ BEGIN
         'RN03 - Caso inválido 1 (Komla Tossou: Est_O -> Trabajador)',
         'BLOQUEADO',
         IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error, 'OK', 'FALLO'),
+        IF(v_error AND v_msg LIKE 'RN03:%', 'OK', 'FALLO'),
         v_msg
     );
 
@@ -456,8 +455,46 @@ BEGIN
         'RN03 - Caso inválido 2 (Komla Tossou: Est_O -> Estudiante_B)',
         'BLOQUEADO',
         IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error, 'OK', 'FALLO'),
+        IF(v_error AND v_msg LIKE 'RN03:%', 'OK', 'FALLO'),
         v_msg
+    );
+
+    -- La reactivación de un histórico debe aplicar también RN01.
+    SET v_error = FALSE;
+    SET v_msg = 'Operación ejecutada sin errores.';
+    START TRANSACTION;
+        UPDATE Apadrinado SET fechaFinApadrinado = NULL WHERE OID = 53;
+    ROLLBACK;
+    INSERT INTO TMP_Resultados_RN VALUES (
+        'RN01 - Reactivación de apadrinamiento a los 18 años',
+        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
+        IF(v_error AND v_msg LIKE 'RN01:%', 'OK', 'FALLO'), v_msg
+    );
+
+    -- RN02 comprueba el solapamiento incluso entre fechas futuras.
+    SET v_error = FALSE;
+    SET v_msg = 'Operación ejecutada sin errores.';
+    START TRANSACTION;
+        INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
+        VALUES (1698, 35.00, '2027-01-01', '2027-02-01', 56, 55);
+    ROLLBACK;
+    INSERT INTO TMP_Resultados_RN VALUES (
+        'RN02 - Contrato futuro solapado',
+        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
+        IF(v_error AND v_msg LIKE 'RN02:%', 'OK', 'FALLO'), v_msg
+    );
+
+    -- La exclusividad se aplica también si el rol de empleado existía antes.
+    SET v_error = FALSE;
+    SET v_msg = 'Operación ejecutada sin errores.';
+    START TRANSACTION;
+        INSERT INTO Estudiante_O (OID, correo, telefono, fecha_inicio, fecha_fin, OID_EO)
+        VALUES (50, 'laura.alumna@oficios.tg', '+22892991177', '2026-11-01', NULL, 101);
+    ROLLBACK;
+    INSERT INTO TMP_Resultados_RN VALUES (
+        'RN03 - Empleado previo intenta recibir ayuda activa',
+        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
+        IF(v_error AND v_msg LIKE 'RN03:%', 'OK', 'FALLO'), v_msg
     );
 
     SELECT * FROM TMP_Resultados_RN;

@@ -3,7 +3,7 @@ USE practica;
 -- =========================================================================
 -- BLOQUE 1: VISTAS GENERALES DE CONSULTAS DEL PROYECTO (14 VISTAS)
 -- Eliminadas por redundancia: C02 (-> V_C08), C06 (-> V_C07), C17 (-> V_C11)
--- Funciones integradas: F01 (V_C13), F05 (V_C14), F06 (V_C15)
+-- Funciones integradas: F01 (V_C13), F06 (V_C15)
 -- =========================================================================
 
 -- -------------------------------------------------------------------------
@@ -22,11 +22,13 @@ SELECT
     b.telefono AS Telefono_Benefactor
 FROM Apadrinado a
 JOIN Persona pa ON a.OID = pa.OID
-LEFT JOIN ContratoPadrino cp ON a.OID = cp.OID_A 
+LEFT JOIN ContratoPadrino cp ON a.OID = cp.OID_A
+    AND cp.fecha_inicio <= CURRENT_DATE
     AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= CURRENT_DATE)
 LEFT JOIN Benefactor b ON cp.OID_Be = b.OID
 LEFT JOIN Persona pb ON b.OID = pb.OID
-WHERE a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= CURRENT_DATE
+WHERE (a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= CURRENT_DATE)
+  AND DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR) > CURRENT_DATE
 ORDER BY pa.apellidos, pa.nombre;
 
 -- -------------------------------------------------------------------------
@@ -49,7 +51,7 @@ ORDER BY am.Titulo, p.apellidos, p.nombre;
 
 -- -------------------------------------------------------------------------
 -- C04: Para cada misión de Escuela de Oficios, listado de estudiantes
---      matriculados y curso que estudian
+--      y los cursos en los que están matriculados
 -- -------------------------------------------------------------------------
 CREATE OR REPLACE VIEW V_C04_Estudiantes_Escuela_Oficios AS
 SELECT 
@@ -57,7 +59,7 @@ SELECT
     eo.Localidad AS Localidad_Escuela,
     p.nombre AS Nombre_Estudiante,
     p.apellidos AS Apellidos_Estudiante,
-    IFNULL(GROUP_CONCAT(DISTINCT c.Titulo SEPARATOR ', '), 'Sin curso asignado') AS Curso_Estudiado,
+    IFNULL(GROUP_CONCAT(DISTINCT c.Titulo ORDER BY c.Titulo SEPARATOR ', '), 'Sin curso asignado') AS Curso_Estudiado,
     e.correo AS Correo,
     e.telefono AS Telefono,
     e.fecha_inicio AS Fecha_Inicio,
@@ -65,9 +67,8 @@ SELECT
 FROM Escuela_Oficios eo
 JOIN Estudiante_O e ON eo.OID = e.OID_EO
 JOIN Persona p ON e.OID = p.OID
-LEFT JOIN NotaOficios no ON e.OID = no.OID_EO
-LEFT JOIN ContieneAAsignatura ca ON no.OID_AO = ca.OID_AO
-LEFT JOIN Curso c ON ca.OID_C = c.OID AND c.escuelaOficio = eo.OID
+LEFT JOIN MatriculaOficios mo ON mo.OID_EO = e.OID
+LEFT JOIN Curso c ON c.OID = mo.OID_C
 GROUP BY 
     eo.OID, eo.Titulo, eo.Localidad, e.OID, 
     p.nombre, p.apellidos, e.correo, e.telefono, e.fecha_inicio, e.fecha_fin
@@ -119,6 +120,7 @@ SELECT
     ct.fecha_fin,
     IFNULL(eo.Titulo, am.Titulo) AS Mision,
     CASE 
+        WHEN ct.fecha_inicio > CURRENT_DATE THEN 'Pendiente'
         WHEN ct.fecha_fin IS NULL OR ct.fecha_fin >= CURRENT_DATE THEN 'Vigente'
         ELSE 'Finalizado'
     END AS Estado_Contrato
@@ -146,6 +148,7 @@ SELECT
     cp.fecha_inicio,
     cp.fecha_fin,
     CASE 
+        WHEN cp.fecha_inicio > CURRENT_DATE THEN 'Pendiente'
         WHEN cp.fecha_fin IS NULL OR cp.fecha_fin >= CURRENT_DATE THEN 'Vigente'
         ELSE 'Finalizado'
     END AS Estado_Contrato
@@ -189,7 +192,8 @@ JOIN Persona p ON t.OID = p.OID
 JOIN ContratoTrabajador ct ON t.OID = ct.OID_T
 LEFT JOIN Escuela_Oficios eo ON ct.OID_EO = eo.OID
 LEFT JOIN Apadrinamiento am ON ct.OID_AM = am.OID
-WHERE ct.fecha_fin IS NULL OR ct.fecha_fin >= CURRENT_DATE;
+WHERE ct.fecha_inicio <= CURRENT_DATE
+  AND (ct.fecha_fin IS NULL OR ct.fecha_fin >= CURRENT_DATE);
 
 -- -------------------------------------------------------------------------
 -- C11: Historial completo de acciones de marketing y seguimiento (engloba C17)
@@ -291,7 +295,6 @@ ORDER BY Tipo_Mision, Apellidos_Profesor, Nombre_Profesor, Asignatura;
 
 -- -------------------------------------------------------------------------
 -- C14: Apadrinados activos, localidad de estudio, tutor legal y nota media
---      (usa F05: FUNC_Calcular_Media_Alumno)
 -- -------------------------------------------------------------------------
 CREATE OR REPLACE VIEW V_C14_Apadrinados_Tutor_Media AS
 SELECT
@@ -301,10 +304,11 @@ SELECT
     a.nombreTutor AS Tutor_Legal,
     a.telefonoTutor AS Telefono_Tutor,
     a.emailTutor AS Email_Tutor,
-    FUNC_Calcular_Media_Alumno(p.OID) AS Nota_Media
+    (SELECT ROUND(AVG(nota), 2) FROM NotaApadrinado WHERE OID_A = a.OID) AS Nota_Media
 FROM Apadrinado a
 JOIN Persona p ON a.OID = p.OID
-WHERE a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= CURRENT_DATE
+WHERE (a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= CURRENT_DATE)
+  AND DATE_ADD(p.fechaNacimiento, INTERVAL 18 YEAR) > CURRENT_DATE
 ORDER BY Nota_Media DESC, p.apellidos, p.nombre;
 
 -- -------------------------------------------------------------------------
@@ -329,25 +333,24 @@ ORDER BY Capital_Restante DESC;
 -- -------------------------------------------------------------------------
 CREATE OR REPLACE VIEW V_C16_Gasto_Sueldos_Por_Mision AS
 SELECT 
-    CASE 
-        WHEN sp.OID_EO IS NOT NULL THEN 'Escuela de Oficios'
-        WHEN sp.OID_AM IS NOT NULL THEN 'Apadrinamiento'
-    END AS Mision_Destino,
+    COALESCE(eo.Titulo, am.Titulo) AS Mision_Destino,
     COUNT(sp.OID) AS Numero_Nominas_Pagadas,
     SUM(sp.cantidad) AS Gasto_Total_Sueldos
 FROM SueldoPagado sp
-GROUP BY Mision_Destino;
+LEFT JOIN Escuela_Oficios eo ON sp.OID_EO = eo.OID
+LEFT JOIN Apadrinamiento am ON sp.OID_AM = am.OID
+GROUP BY sp.OID_EO, sp.OID_AM, eo.Titulo, am.Titulo;
 
 
 -- =========================================================================
 -- BLOQUE 2: VISTAS PRIVADAS DE SEGURIDAD PARA PADRINOS / BENEFACTORES (4 VISTAS)
--- Filtradas automáticamente por el NIF del usuario conectado en MySQL.
+-- Filtradas automáticamente por el NIF del usuario conectado en MariaDB.
 -- Al ejecutarse como root (SQL SECURITY DEFINER), cada padrino accede
 -- únicamente a sus propios registros sin permisos sobre las tablas base.
 -- =========================================================================
 
 -- -------------------------------------------------------------------------
--- B01: Información de SUS niños apadrinados y su nota media actual (usa F05)
+-- B01: Información de SUS niños apadrinados y su nota media de apadrinamiento
 -- -------------------------------------------------------------------------
 CREATE OR REPLACE VIEW V_Benefactor_Mis_Apadrinados AS
 SELECT
@@ -360,10 +363,11 @@ SELECT
     cp.fecha_inicio AS Inicio_Apadrinamiento,
     cp.fecha_fin AS Fin_Apadrinamiento,
     CASE
+        WHEN cp.fecha_inicio > CURRENT_DATE THEN 'Pendiente'
         WHEN cp.fecha_fin IS NULL OR cp.fecha_fin >= CURRENT_DATE THEN 'Vigente'
         ELSE 'Finalizado'
     END AS Estado_Contrato,
-    FUNC_Calcular_Media_Alumno(a.OID) AS Nota_Media_Actual
+    (SELECT ROUND(AVG(nota), 2) FROM NotaApadrinado WHERE OID_A = a.OID) AS Nota_Media_Actual
 FROM Benefactor b
 JOIN ContratoPadrino cp ON b.OID = cp.OID_Be
 JOIN Apadrinado a ON cp.OID_A = a.OID
@@ -388,7 +392,10 @@ JOIN Persona pa ON a.OID = pa.OID
 JOIN NotaApadrinado na ON a.OID = na.OID_A
 JOIN AsignaturaApadrinado aa ON na.OID_AP = aa.OID
 WHERE b.NIF = SUBSTRING_INDEX(USER(), '@', 1)
+  AND cp.fecha_inicio <= CURRENT_DATE
   AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= CURRENT_DATE)
+  AND (a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= CURRENT_DATE)
+  AND DATE_ADD(pa.fechaNacimiento, INTERVAL 18 YEAR) > CURRENT_DATE
 ORDER BY pa.apellidos, pa.nombre, aa.titulo;
 
 -- -------------------------------------------------------------------------
@@ -399,7 +406,7 @@ SELECT
     'Cuota Apadrinamiento' AS Tipo_Movimiento,
     p.fecha AS Fecha,
     p.cantidad AS Importe,
-    IFNULL(GROUP_CONCAT(CONCAT(pa.nombre, ' ', pa.apellidos) SEPARATOR ', '), 'Cuota general') AS Destino
+    IFNULL(GROUP_CONCAT(CONCAT(pa.nombre, ' ', pa.apellidos, ' (', tp.importe, ' EUR)') ORDER BY pa.apellidos, pa.nombre SEPARATOR ', '), 'Cuota general') AS Destino
 FROM Pago p
 JOIN Benefactor b ON p.OID_Be = b.OID
 LEFT JOIN TienePago tp ON p.OID = tp.OID_Pa
