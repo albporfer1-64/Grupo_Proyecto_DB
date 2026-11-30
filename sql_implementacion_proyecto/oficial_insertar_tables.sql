@@ -1,7 +1,7 @@
 USE practica;
 
 -- ==========================================
--- NIVEL 1: MISIONES 
+-- MISIONES 
 -- ==========================================
 INSERT INTO Escuela_Oficios (OID, Titulo, Localidad, Descripcion) VALUES
 (101, 'Centro Politécnico Atachiarare', 'Lomé', 'Formación profesional en mecánica, informática, electricidad y albañilería para jóvenes mayores de edad.'),
@@ -16,7 +16,7 @@ INSERT INTO Apadrinamiento (OID, Titulo, Localidad, Descripcion) VALUES
 (106, 'Apadrinamiento Primaria Sokodé', 'Sokodé', 'Programa de apoyo escolar, comedor y seguimiento sanitario para niños en edad escolar en Sokodé.');
 
 -- ==========================================
--- NIVEL 2: PERSONAS BASE (TODAS)
+-- PERSONAS BASE (TODAS)
 -- ==========================================
 INSERT INTO Persona (OID, nombre, apellidos, fechaNacimiento) VALUES
 -- Trabajadores (1 - 3, 15 - 19)
@@ -60,7 +60,7 @@ INSERT INTO Persona (OID, nombre, apellidos, fechaNacimiento) VALUES
 (34, 'Enyonam', 'Atayi', '2005-05-22');
 
 -- ==========================================
--- NIVEL 3: BENEFACTORES, EMPLEADOS, APADRINADOS Y TRABAJADORES
+-- BENEFACTORES, EMPLEADOS, APADRINADOS Y TRABAJADORES
 -- ==========================================
 INSERT INTO Benefactor (OID, NIF, telefono, horasPosiblesLlamadas, correo, individuo, cuenta_bancaria) VALUES
 (5, '28765432M', '+34600112233', '18:00 - 20:30', 'carlos.martinez@gmail.com', TRUE, 'ES9121000418450200051332'),
@@ -97,7 +97,7 @@ INSERT INTO Trabajador (OID, NIF, correo, telefono, rol) VALUES
 (19, 'TG-2233449H', 'kokou.bawa@atachiarare.org', '+22899664422', 'Conserje y Mantenimiento');
 
 -- ==========================================
--- NIVEL 4: CONTRATOS (APADRINADOS Y TRABAJADORES)
+-- CONTRATOS (APADRINADOS Y TRABAJADORES)
 -- ==========================================
 INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A) VALUES
 -- Vigentes
@@ -128,7 +128,7 @@ INSERT INTO ContratoTrabajador (OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID
 (911, 410.00, '2022-09-01', '2024-08-31', 17, 101, NULL);
 
 -- ==========================================
--- NIVEL 5: CURSOS, ASIGNATURAS Y ESTUDIANTES (O/B)
+-- CURSOS, ASIGNATURAS Y ESTUDIANTES (O/B)
 -- ==========================================
 INSERT INTO Curso (OID, Titulo, escuelaOficio) VALUES
 (201, 'Técnico en Informática y Redes', 101),
@@ -168,7 +168,7 @@ INSERT INTO Estudiante_O (OID, correo, telefono, fecha_inicio, fecha_fin, OID_EO
 (34, 'enyonam.atayi@oficios.tg', '+22892889900', '2025-10-01', '2027-07-15', 104);
 
 -- ==========================================
--- NIVEL 6: DOCENCIA, NOTAS Y SUELDOS PAGADOS
+-- DOCENCIA, NOTAS Y SUELDOS PAGADOS
 -- ==========================================
 INSERT INTO NotaOficios (OID, nota, OID_AO, OID_EO) VALUES
 (401, 8.75, 301, 13),
@@ -239,7 +239,7 @@ INSERT INTO SueldoPagado (OID, cantidad, fecha, OID_T, OID_EO, OID_AM) VALUES
 (1015, 420.00, '2025-12-31', 2, NULL, 103);
 
 -- ==========================================
--- NIVEL 7: PROYECTOS, PAGOS Y MARKETING
+-- PROYECTOS, PAGOS Y MARKETING
 -- ==========================================
 INSERT INTO Proyecto (OID, titulo, contenido, capitalEstimado, fecha_inicio, fecha_fin) VALUES
 (1101, 'Aula Solar Informática Lomé', 'Instalación de placas solares y 20 equipos reacondicionados.', 15000.00, '2026-01-15', '2026-12-20'),
