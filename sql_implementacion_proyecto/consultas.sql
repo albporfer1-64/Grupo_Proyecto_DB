@@ -51,7 +51,7 @@ ORDER BY am.Titulo, p.apellidos, p.nombre;
 
 -- -------------------------------------------------------------------------
 -- C04: Para cada misión de Escuela de Oficios, listado de estudiantes
---      y los cursos en los que están matriculados
+--      matriculados y curso que estudian
 -- -------------------------------------------------------------------------
 CREATE OR REPLACE VIEW V_C04_Estudiantes_Escuela_Oficios AS
 SELECT 
@@ -59,7 +59,7 @@ SELECT
     eo.Localidad AS Localidad_Escuela,
     p.nombre AS Nombre_Estudiante,
     p.apellidos AS Apellidos_Estudiante,
-    IFNULL(GROUP_CONCAT(DISTINCT c.Titulo ORDER BY c.Titulo SEPARATOR ', '), 'Sin curso asignado') AS Curso_Estudiado,
+    IFNULL(GROUP_CONCAT(DISTINCT c.Titulo SEPARATOR ', '), 'Sin curso asignado') AS Curso_Estudiado,
     e.correo AS Correo,
     e.telefono AS Telefono,
     e.fecha_inicio AS Fecha_Inicio,
@@ -67,8 +67,9 @@ SELECT
 FROM Escuela_Oficios eo
 JOIN Estudiante_O e ON eo.OID = e.OID_EO
 JOIN Persona p ON e.OID = p.OID
-LEFT JOIN MatriculaOficios mo ON mo.OID_EO = e.OID
-LEFT JOIN Curso c ON c.OID = mo.OID_C
+LEFT JOIN NotaOficios no ON e.OID = no.OID_EO
+LEFT JOIN ContieneAAsignatura ca ON no.OID_AO = ca.OID_AO
+LEFT JOIN Curso c ON ca.OID_C = c.OID AND c.escuelaOficio = eo.OID
 GROUP BY 
     eo.OID, eo.Titulo, eo.Localidad, e.OID, 
     p.nombre, p.apellidos, e.correo, e.telefono, e.fecha_inicio, e.fecha_fin

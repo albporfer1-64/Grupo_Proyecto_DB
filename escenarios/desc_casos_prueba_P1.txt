@@ -34,10 +34,10 @@ El menor `Bakari Sow`, adscrito a la misión `Apadrinamiento` de Lomé, dispone 
 
 ## Escenario RC05: Expediente académico completo de estudiantes de oficios y becados
 **Descripción:**
-El sistema consulta de forma integrada el expediente de los dos perfiles de estudiantes mayores de edad. Por un lado, `Amina Diop` (`Estudiante_O` en `EscuelaDeOficios`) está matriculada desde el 01/10/2025 en "Carpintería" mediante `MatriculaOficios` y cuenta con evaluaciones en dos instancias de `AsignaturaOficios` ("Corte y Ensamblaje" con nota 9 y "Seguridad en Taller" con nota 8, registradas mediante `NotaOficios`). Por otro lado, `Kofi Agbeko` (`Estudiante_B` adscrito a la misión `Becados`) refleja en su ficha los estudios cursados (`QueEstudia = "Ingeniería Agrícola"`), el centro de destino (`"Universidad de Lomé"`) y el periodo de vigencia de su beca (01/09/2025 a 30/06/2029).
+El sistema consulta de forma integrada el expediente de los dos perfiles de estudiantes mayores de edad. Por un lado, `Amina Diop` (`Estudiante_O` en `EscuelaDeOficios`) estudia en la escuela desde el 01/10/2025 y cuenta con evaluaciones del curso "Carpintería" en dos instancias de `AsignaturaOficios` ("Corte y Ensamblaje" con nota 9 y "Seguridad en Taller" con nota 8, registradas mediante `NotaOficios`). Por otro lado, `Kofi Agbeko` (`Estudiante_B` adscrito a la misión `Becados`) refleja en su ficha los estudios cursados (`QueEstudia = "Ingeniería Agrícola"`), el centro de destino (`"Universidad de Lomé"`) y el periodo de vigencia de su beca (01/09/2025 a 30/06/2029).
 **Requisitos validados:** RC05, RG03, RG04, RI01
 **Clases implicadas:** EscuelaDeOficios, Estudiante_O, Curso, AsignaturaOficios, NotaOficios (Clase de Asociación), Becados, Estudiante_B.
-**Tablas relacionales implicadas:** Persona, Escuela_Oficios, Estudiante_O, Curso, MatriculaOficios, AsignaturaOficios, ContieneAAsignatura, NotaOficios, Becados, Estudiante_B.
+**Tablas relacionales implicadas:** Persona, Escuela_Oficios, Estudiante_O, Curso, AsignaturaOficios, ContieneAAsignatura, NotaOficios, Becados, Estudiante_B.
 
 ## Escenario RC06: Listado del cuadro docente y personal operativo por misión y contrato vigente
 **Descripción:**
@@ -48,7 +48,7 @@ Se consultan los recursos humanos en Togo filtrando por misión, vigencia contra
 
 ## Escenario RC07: Alerta automática ante impago total o parcial en contrato vigente
 **Descripción:**
-Durante la revisión mensual de noviembre de 2026 se evalúan dos contratos de apadrinamiento vigentes (`ContratoPadrino`). Por un lado, `Carlos Ruiz` tiene pactada una cuota mensual de 40 € para `Youssef Traoré`, pero solo ha abonado un `Pago` parcial de 15 €, lo que dispara una alerta automática de pago incompleto (saldo pendiente: 25 €). Por otro lado, `Elena Morales` tiene pactada una cuota de 30 € para `Afiavi Kouassi` sin ningún `Pago` registrado en ese periodo, lo que dispara una alerta de impago total (saldo pendiente: 30 €).
+Durante la revisión mensual de noviembre de 2026 se evalúan dos contratos de apadrinamiento vigentes (`ContratoPadrino`). Por un lado, `Carlos Ruiz` tiene pactada una cuota mensual de 40 € para `Youssef Traoré`, pero solo ha abonado un `Pago` parcial de 15 €, lo que dispara una alerta automática de pago incompleto (saldo pendiente: 25 €). Por otro lado, `Elena Morales` tiene pactada una cuota de 30 € para `Afiavi Kouassi` sin ningún `Pago` registrado en ese periodo, lo que dispara una alerta de impago total (saldo pendiente: 30 €). La prueba también cierra temporalmente el apadrinamiento de Youssef en octubre y comprueba que en noviembre desaparece su aviso, aunque el contrato siga abierto.
 **Requisitos validados:** RC07, RG01, RG02, RI05
 **Clases implicadas:** Benefactor, Apadrinado, ContratoPadrino, Pago.
 **Tablas relacionales implicadas:** Persona, Benefactor, Apadrinado, ContratoPadrino, Pago, TienePago.

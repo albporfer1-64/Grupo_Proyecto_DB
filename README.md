@@ -16,11 +16,8 @@ Proyecto de la asignatura de **Base de Datos** del Grado en Ingeniería Informá
 | Parte del modelo | Cómo se representa |
 | --- | --- |
 | Personas y misiones | `Persona` reúne los datos comunes. Apadrinados, estudiantes y personal se enlazan con su ficha. Las misiones se distinguen en `Apadrinamiento`, `Becados` y `Escuela_Oficios`. |
-| Matrícula de Oficios | `MatriculaOficios` vincula un estudiante con un curso de su escuela. La matrícula se puede consultar desde el momento del alta, incluso con el expediente de notas vacío. |
 | Pagos compartidos | `Pago` guarda el total recibido, `TienePago` el importe asignado a cada apadrinado y `ContratoPadrino` la cuota pactada. |
 | Proyectos y actividades | `ContieneAProyecto` vincula proyectos y misiones. Cada `ActividadProyecto` pertenece a un proyecto. |
-
-**Decisión pendiente del grupo.** El modelo actual admite varios cursos por estudiante de Oficios. La cardinalidad de esa relación sigue pendiente de confirmación.
 
 ![Diagrama conceptual de personas y roles](modelo_conceptual/images/persona/persona.svg)
 
@@ -62,7 +59,7 @@ SOURCE sql_implementacion_proyecto/usuarios.sql
 | --- | --- |
 | [Creación de tablas](sql_implementacion_proyecto/oficial_crear_tables.sql) | Esquema `practica`, claves, referencias y restricciones. |
 | [Carga de datos](sql_implementacion_proyecto/oficial_insertar_tables.sql) | Datos de ejemplo y registros históricos. El histórico se carga antes de activar los disparadores. |
-| [Triggers](sql_implementacion_proyecto/triggers.sql) | Reglas RN01–RN03 y controles de integridad para repartos de pago y matrículas. |
+| [Triggers](sql_implementacion_proyecto/triggers.sql) | Reglas RN01–RN03 y controles de integridad para repartos de pago. |
 | [Funciones y procedimientos](sql_implementacion_proyecto/funciones_procedimientos.sql) | Seis procedimientos y seis funciones para altas, contratos, avisos, notas y finanzas. |
 | [Consultas](sql_implementacion_proyecto/consultas.sql) | 14 vistas generales y cuatro vistas privadas para benefactores identificados. C08, C07 y C11 incluyen, respectivamente, C02, C06 y C17. |
 | [Usuarios](sql_implementacion_proyecto/usuarios.sql) | Cuentas de muestra, privilegios y rol de benefactor. |
@@ -95,9 +92,9 @@ SOURCE sql_implementacion_proyecto/escenarios_prueba.sql
 | **RC02 · Financiación** | Aula de Informática registra 4.500 € recaudados sobre 6.000 € previstos, con 4.200 € de coste y 300 € de saldo. |
 | **RC03 · Pagos compartidos** | El pago de 55 € se reparte en 30 € para Amara y 25 € para Mawuena. Ambos importes coinciden con sus cuotas. |
 | **RC04 · Expediente de apadrinamiento** | Bakari Sow tiene dos calificaciones, 8 y 9, con media de 8,50. También aparecen los datos de su tutor. |
-| **RC05 · Expediente de formación** | Amina figura matriculada en Carpintería, con notas de 9 y 8. Para Kofi aparecen los estudios, el destino y el periodo de la beca. |
+| **RC05 · Expediente de formación** | El expediente de Amina muestra Carpintería con notas de 9 y 8. Para Kofi aparecen los estudios, el destino y el periodo de la beca. |
 | **RC06 · Docencia** | Se muestran los contratos vigentes de Paul Yao y Mireille Akakpo con su docencia. |
-| **RC07 · Impagos** | En noviembre de 2026 aparecen 25 € pendientes de Carlos Ruiz y un impago total de 30 € de Elena Morales. |
+| **RC07 · Impagos** | En noviembre de 2026 aparecen 25 € pendientes de Carlos Ruiz y un impago total de 30 € de Elena Morales. Si se cierra el apadrinamiento de Youssef en octubre, su aviso desaparece de noviembre. |
 | **RC08 · Aviso de cierre** | El 29 de noviembre de 2026, a Sena Kpegba le quedan 16 días para cumplir 18 años. El aviso incluye opciones de transición. |
 | **RC09 · Contacto con benefactores** | Las dos llamadas de la muestra están dentro de la franja indicada por cada benefactor. |
 | **RC10 · Nóminas** | Los abonos de septiembre y octubre coinciden con el contrato. En noviembre se abonaron 30 € menos. |
@@ -117,7 +114,7 @@ mariadb --host=127.0.0.1 --port=3307 --default-character-set=utf8mb4 --user=root
 SOURCE sql_implementacion_proyecto/comprobacion_crear_tables.sql
 ```
 
-Las operaciones **V01–V03** deben ejecutarse correctamente y V03 debe mostrar un reparto de **55,00 €**. Las operaciones **I01–I21** deben devolver los códigos indicados en el script. Al final se revierten los datos de prueba de esa sesión.
+Las operaciones **V01–V03** deben ejecutarse correctamente y V03 debe mostrar un reparto de **55,00 €**. Las operaciones **I01–I18** deben devolver los códigos indicados en el script. Al final se revierten los datos de prueba de esa sesión.
 
 ### Consultas de avisos
 
@@ -154,6 +151,7 @@ Para comprobar la separación de datos, abre una conexión con cada cuenta de be
 | [Modelo relacional](modelo_relacional/modelo_relacional.txt) | Relaciones, claves y restricciones. |
 | [Escenarios](escenarios/) | Descripciones y diagramas de los casos RC01–RC10 y RN01–RN03. |
 | [Implementación SQL](sql_implementacion_proyecto/) | Instalación, datos de prueba, rutinas, vistas, cuentas y comprobaciones. |
+| [Memoria del proyecto](Memoria_Atachiarare.docx) | Documento editable con requisitos, modelo, implementación y pruebas. |
 | [Cambios para el grupo](CAMBIOS_PARA_EL_GRUPO.md) | Cambios explicados con ejemplos y decisiones pendientes. |
 | [Informe técnico](REVISION_PROYECTO.md) | Revisión por archivo, pruebas ejecutadas y relación con el temario. |
 

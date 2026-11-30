@@ -160,16 +160,14 @@ SELECT
     eo_m.Titulo AS Mision,
     c.Titulo AS Curso_O_Estudios,
     ao.titulo AS Asignatura_O_Destino,
-    CAST(no_t.nota AS CHAR) AS Nota,
-    eo.fecha_inicio AS Fecha_Inicio, eo.fecha_fin AS Fecha_Fin
+    CAST(no_t.nota AS CHAR) AS Nota_O_Vigencia
 FROM Estudiante_O eo
 JOIN Persona p               ON eo.OID = p.OID
 JOIN Escuela_Oficios eo_m    ON eo.OID_EO = eo_m.OID
-LEFT JOIN MatriculaOficios mo ON mo.OID_EO = eo.OID
-LEFT JOIN Curso c              ON mo.OID_C = c.OID
-LEFT JOIN ContieneAAsignatura caa ON caa.OID_C = c.OID
-LEFT JOIN AsignaturaOficios ao ON ao.OID = caa.OID_AO
-LEFT JOIN NotaOficios no_t     ON no_t.OID_EO = eo.OID AND no_t.OID_AO = ao.OID
+JOIN NotaOficios no_t        ON eo.OID = no_t.OID_EO
+JOIN AsignaturaOficios ao    ON no_t.OID_AO = ao.OID
+JOIN ContieneAAsignatura caa ON ao.OID = caa.OID_AO
+JOIN Curso c                 ON caa.OID_C = c.OID AND c.escuelaOficio = eo.OID_EO
 WHERE eo.OID = 41
 
 UNION ALL
@@ -180,8 +178,7 @@ SELECT
     b_m.Titulo AS Mision,
     eb.QueEstudia AS Curso_O_Estudios,
     eb.Destino AS Asignatura_O_Destino,
-    NULL AS Nota,
-    eb.fecha_inicio AS Fecha_Inicio, eb.fecha_fin AS Fecha_Fin
+    CONCAT(eb.fecha_inicio, ' a ', IFNULL(CAST(eb.fecha_fin AS CHAR), 'Vigente')) AS Nota_O_Vigencia
 FROM Estudiante_B eb
 JOIN Persona p  ON eb.OID = p.OID
 JOIN Becados b_m ON eb.becado = b_m.OID
@@ -225,6 +222,14 @@ ORDER BY Trabajador, Asignatura_Impartida;
 --   - Elena Morales -> Afiavi Kouassi (Cuota 30.00, Pagado 0.00, Pendiente 30.00)
 -- -------------------------------------------------------------------------
 CALL PROC_Revisar_Impagos_Mes(11, 2026);
+
+-- Una vez cerrado el apadrinamiento en octubre, el contrato aún abierto
+-- de Youssef (1613) no debe producir un aviso de noviembre.
+SELECT 'RC07 - Apadrinamiento cerrado antes del mes' AS Escenario;
+START TRANSACTION;
+UPDATE Apadrinado SET fechaFinApadrinado = '2026-10-25' WHERE OID = 46;
+CALL PROC_Revisar_Impagos_Mes(11, 2026);
+ROLLBACK;
 
 
 -- -------------------------------------------------------------------------

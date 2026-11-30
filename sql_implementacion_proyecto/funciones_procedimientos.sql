@@ -178,6 +178,7 @@ BEGIN
         JOIN Persona pa ON a.OID = pa.OID
         WHERE cp.fecha_inicio <= v_fin_mes
           AND (cp.fecha_fin IS NULL OR cp.fecha_fin >= v_inicio_mes)
+          AND (a.fechaFinApadrinado IS NULL OR a.fechaFinApadrinado >= v_inicio_mes)
         ORDER BY cp.OID;
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin_cursor = TRUE;

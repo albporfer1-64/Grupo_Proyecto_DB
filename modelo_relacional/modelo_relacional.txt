@@ -45,11 +45,6 @@ Nivel 3:
             PK(OID), AK(correo), AK(telefono), FK(OID)/Persona, FK(OID_EO)/Escuela_Oficios
 
 
-    MatriculaOficios:
-        MatriculaOficios(OID_EO, OID_C)
-            PK(OID_EO, OID_C), FK(OID_EO)/Estudiante_O, FK(OID_C)/Curso
-            El estudiante y el curso pertenecen a la misma Escuela_Oficios.
-
     NotaOficios:
         NotaOficios(OID, nota, OID_AO, OID_EO)
             PK(OID), FK(OID_AO)/AsignaturaOficios, FK(OID_EO)/Estudiante_O        
@@ -89,6 +84,8 @@ Nivel 5:
         ContratoTrabajador(OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID_EO, OID_AM)
             PK(OID), FK(OID_T)/Trabajador, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento             
     
+        Si fecha_fin tiene valor, debe ser igual o posterior a fecha_inicio.
+
     SueldoPagado:
         SueldoPagado(OID, cantidad, fecha, OID_T, OID_EO, OID_AM)
 	        PK(OID), FK(OID_T)/Trabajador, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento

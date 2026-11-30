@@ -167,11 +167,6 @@ INSERT INTO Estudiante_O (OID, correo, telefono, fecha_inicio, fecha_fin, OID_EO
 (33, 'tete.lawson@oficios.tg', '+22892778899', '2025-10-01', NULL, 104),
 (34, 'enyonam.atayi@oficios.tg', '+22892889900', '2025-10-01', '2027-07-15', 104);
 
--- Matrículas de la muestra según los cursos de las asignaturas de su expediente.
-INSERT INTO MatriculaOficios (OID_EO, OID_C) VALUES
-(13, 201), (14, 202), (31, 201), (32, 202), (32, 203),
-(33, 204), (33, 205), (34, 204), (34, 205);
-
 -- ==========================================
 -- NIVEL 6: DOCENCIA, NOTAS Y SUELDOS PAGADOS
 -- ==========================================
@@ -478,9 +473,6 @@ INSERT INTO ContratoTrabajador (OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID
 INSERT INTO Curso (OID, Titulo, escuelaOficio) VALUES
 (206, 'Carpintería', 101),
 (207, 'Soldadura y Metalurgia', 101);
-
-INSERT INTO MatriculaOficios (OID_EO, OID_C) VALUES
-(41, 206); -- RC05: Amina Diop, Carpintería
 
 INSERT INTO AsignaturaOficios (OID, titulo) VALUES
 (307, 'Corte y Ensamblaje'),

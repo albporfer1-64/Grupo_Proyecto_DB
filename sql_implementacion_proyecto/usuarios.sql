@@ -91,7 +91,6 @@ GRANT SELECT, INSERT, UPDATE ON practica.Apadrinamiento TO 'gestor_misiones'@'lo
 GRANT SELECT, INSERT, UPDATE ON practica.Escuela_Oficios TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Becados TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Curso TO 'gestor_misiones'@'localhost';
-GRANT SELECT, INSERT, UPDATE ON practica.MatriculaOficios TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaOficios TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaApadrinado TO 'gestor_misiones'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ContieneAAsignatura TO 'gestor_misiones'@'localhost';
@@ -178,7 +177,6 @@ GRANT SELECT ON practica.Trabajador TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.Escuela_Oficios TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.Apadrinamiento TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.Curso TO 'profesor_ong'@'localhost';
-GRANT SELECT ON practica.MatriculaOficios TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.AsignaturaOficios TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.AsignaturaApadrinado TO 'profesor_ong'@'localhost';
 GRANT SELECT ON practica.ContieneAAsignatura TO 'profesor_ong'@'localhost';
@@ -214,7 +212,6 @@ GRANT SELECT, INSERT, UPDATE ON practica.Persona TO 'coordinador_togo'@'localhos
 GRANT SELECT, INSERT, UPDATE ON practica.Apadrinado TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Estudiante_O TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.Curso TO 'coordinador_togo'@'localhost';
-GRANT SELECT, INSERT, UPDATE ON practica.MatriculaOficios TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaOficios TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.AsignaturaApadrinado TO 'coordinador_togo'@'localhost';
 GRANT SELECT, INSERT, UPDATE ON practica.ContieneAAsignatura TO 'coordinador_togo'@'localhost';

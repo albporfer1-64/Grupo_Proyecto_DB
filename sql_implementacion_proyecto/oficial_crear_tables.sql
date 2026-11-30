@@ -96,14 +96,6 @@ CREATE TABLE Estudiante_O (
     FOREIGN KEY (OID_EO) REFERENCES Escuela_Oficios(OID)
 ) ENGINE=InnoDB;
 
-CREATE TABLE MatriculaOficios (
-    OID_EO INT NOT NULL,
-    OID_C INT NOT NULL,
-    PRIMARY KEY (OID_EO, OID_C),
-    FOREIGN KEY (OID_EO) REFERENCES Estudiante_O(OID),
-    FOREIGN KEY (OID_C) REFERENCES Curso(OID)
-) ENGINE=InnoDB;
-
 CREATE TABLE NotaOficios (
     OID INT PRIMARY KEY,
     nota DECIMAL(4, 2) NOT NULL CHECK (nota >= 0 AND nota <= 10),
@@ -190,7 +182,9 @@ CREATE TABLE ContratoTrabajador (
     CHECK (
         (OID_EO IS NOT NULL AND OID_AM IS NULL) OR 
         (OID_EO IS NULL AND OID_AM IS NOT NULL)
-    )
+    ),
+    CONSTRAINT ck_contrato_trabajador_fechas
+        CHECK (fecha_fin IS NULL OR fecha_inicio <= fecha_fin)
 ) ENGINE=InnoDB;
 
 CREATE TABLE SueldoPagado (

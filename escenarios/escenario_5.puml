@@ -47,7 +47,6 @@ object "kofi : Estudiante_B" as kofi {
 
 escuela -- amina
 escuela -- cursoCarp
-amina -- cursoCarp : matrícula
 cursoCarp -- asigCorte
 cursoCarp -- asigSeg
 amina -- nota1
