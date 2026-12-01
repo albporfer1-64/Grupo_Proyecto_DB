@@ -267,6 +267,7 @@ CREATE USER 'benefactor_ong'@'localhost' IDENTIFIED BY 'Benefactor2026!';
 GRANT SELECT ON practica.V_C09_Actividades_Por_Proyecto TO 'benefactor_ong'@'localhost';
 GRANT SELECT ON practica.V_C12_Misiones_Por_Localidad TO 'benefactor_ong'@'localhost';
 GRANT SELECT ON practica.V_C15_Proyectos_Financiacion_Pendiente TO 'benefactor_ong'@'localhost';
+GRANT SELECT ON practica.FUNC_Porcentaje_Financiacion_Proyecto TO 'benefactor_ong'@'localhost';
 
 -- Usuario padrino real de prueba (sustituir '12345678A' por un NIF real de Benefactor)
 CREATE USER '30987654L'@'localhost' IDENTIFIED BY 'Padrino2026!';
