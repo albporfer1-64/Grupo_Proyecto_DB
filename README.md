@@ -80,7 +80,7 @@ La primera consulta muestra las misiones por localidad. Con los datos incluidos,
 
 ### Escenarios y reglas de negocio
 
-Ejecuta el script de escenarios desde el cliente conectado como administrador. Devuelve los resultados de RC01–RC10 y los veredictos de nueve operaciones que comprueban RN01–RN03. Los casos de reglas de negocio revierten sus operaciones de prueba.
+Ejecuta el script de escenarios desde el cliente conectado como administrador. Devuelve los resultados de RC01–RC10 y los veredictos de diez operaciones que comprueban RN01–RN03. Los casos de reglas de negocio revierten sus operaciones de prueba. Los cinco objetivos generales RG01–RG05 se verifican a través de estos escenarios. La matriz de la memoria indica qué casos cubren cada objetivo.
 
 ```sql
 SOURCE sql_implementacion_proyecto/escenarios_prueba.sql
@@ -114,7 +114,7 @@ mariadb --host=127.0.0.1 --port=3307 --default-character-set=utf8mb4 --user=root
 SOURCE sql_implementacion_proyecto/comprobacion_crear_tables.sql
 ```
 
-Las operaciones **V01–V03** deben ejecutarse correctamente y V03 debe mostrar un reparto de **55,00 €**. Las operaciones **I01–I18** deben devolver los códigos indicados en el script. Al final se revierten los datos de prueba de esa sesión.
+Las operaciones **V01–V04** deben ejecutarse correctamente y V03 debe mostrar un reparto de **55,00 €**. Las operaciones **I01–I19** deben devolver los códigos indicados en el script. Al final se revierten los datos de prueba de esa sesión.
 
 ### Consultas de avisos
 
@@ -152,8 +152,6 @@ Para comprobar la separación de datos, abre una conexión con cada cuenta de be
 | [Escenarios](escenarios/) | Descripciones y diagramas de los casos RC01–RC10 y RN01–RN03. |
 | [Implementación SQL](sql_implementacion_proyecto/) | Instalación, datos de prueba, rutinas, vistas, cuentas y comprobaciones. |
 | [Memoria del proyecto en PDF](Memoria_Atachiarare.pdf) | Requisitos, modelo, implementación y pruebas. [Versión editable en Word](Memoria_Atachiarare.docx). |
-| [Cambios para el grupo](CAMBIOS_PARA_EL_GRUPO.md) | Cambios explicados con ejemplos y decisiones pendientes. |
-| [Informe técnico](REVISION_PROYECTO.md) | Revisión por archivo, pruebas ejecutadas y relación con el temario. |
 
 ## Integrantes
 

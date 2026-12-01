@@ -1,68 +1,57 @@
-# Cambios en el proyecto Atachiarare
+# Últimos cambios de Atachiarare
 
-La revisión del 30 de noviembre de 2026 corrigió cómo se registran los pagos compartidos, cómo se determina la vigencia de los contratos y cómo se aplican las tres reglas de negocio. También amplió las pruebas.
+Informe para la revisión interna del grupo · 1 de diciembre de 2026
 
-## Modelo y datos
+Comparación con la versión del commit `d62a799`.
 
-### Reparto de pagos entre apadrinados
+## 1. Diagramas conceptuales
 
-Un mismo ingreso puede corresponder a varios niños. Antes se registraba el total y los niños asociados, pero faltaba el importe que correspondía a cada uno. Ahora `TienePago` guarda ese importe. `Pago` conserva el total ingresado y `ContratoPadrino` conserva la cuota pactada. Esos tres datos permiten comprobar qué parte de la cuota se ha cubierto.
+| Antes | Ahora | Por qué |
+| --- | --- | --- |
+| El `1..*` junto a Trabajador obligaba a que cada asignatura tuviera al menos un docente. | Oficios y Apadrinamiento admiten `0..*` docentes por asignatura. | RI11 pide registrar la docencia asignada. La base admite asignaturas pendientes de asignación. |
+| Contrato laboral y sueldo se vinculaban a la clase general Misión, que incluía Becados. | Cada contrato laboral y sueldo elige exactamente una misión de Oficios o de Apadrinamiento. Los proyectos pueden vincularse a los tres tipos de misión. | RI16 y RI17 limitan las dos asociaciones laborales a esas misiones. |
+| Una nota, una aportación o una acción de marketing se representaba como clase de asociación entre una pareja. | Cada nota, aportación y acción se representa como un hecho independiente. `TienePago` sigue representando el reparto único por pareja de pago y apadrinado. | Una misma pareja puede repetir las primeras operaciones. Cada pareja de pago y apadrinado tiene un único importe asignado. |
+| La jerarquía de Persona figuraba como completa y las notas de las reglas usaban formulaciones distintas. | El UML admite una ficha Persona sin subclase y aclara el solapamiento de roles. Las notas RN01–RN03 reflejan la edad derivada, el control temporal de contratos y la exclusividad durante una ayuda activa. | La ficha base puede existir antes del alta de un rol. Fuera de una ayuda activa, una persona puede combinar roles como Empleado y Benefactor. |
 
-El escenario RC03 reparte un ingreso de **55 €** entre dos apadrinados.
+Se actualizaron los tres PlantUML, sus SVG y el escenario visual RN03. Se retiraron los tipos SQL del diagrama conceptual y se señaló la unicidad del título de curso por escuela. [Diagramas](modelo_conceptual/)
 
-| Apadrinado | Importe asignado |
-| --- | ---: |
-| Amara | 30 € |
-| Mawuena | 25 € |
+## 2. Modelo relacional y reglas confirmadas
 
-El vínculo entre un pago y un apadrinado es único. Los disparadores rechazan un reparto que supere el total ingresado o una reducción del ingreso que lo deje por debajo de lo ya repartido.
+| Antes | Ahora | Por qué |
+| --- | --- | --- |
+| Cabían dos cursos con el mismo título en una escuela. | `UNIQUE (escuelaOficio, Titulo)` en el SQL, clave alternativa en el relacional y unicidad por escuela en el UML. | Dos escuelas pueden coincidir en el título. Dentro de una escuela ese título identifica un curso. |
+| Las FK usaban las acciones referenciales por defecto. | El SQL declara `ON DELETE RESTRICT ON UPDATE RESTRICT` y la memoria explica la decisión. | Conserva los registros dependientes y evita borrar accidentalmente el historial. |
+| La justificación de normalización era general y algunas claves o restricciones quedaban poco visibles. | Se describen dependencias concretas, arcos exclusivos, dominios y las claves alternativas del modelo. También se aclara la PK/FK compartida con Persona y la FK separada de misión en `Estudiante_B`. | Permite defender el diseño y entender qué garantiza cada restricción. |
+| El destino de beca figuraba como texto y se había planteado crear una entidad. | El destino queda como texto del centro o localidad declarados. | El grupo confirmó que no necesita gestionar esos destinos como entidades independientes. |
 
-### Claves y asociaciones
+**Teléfonos.** La misma persona puede conservar su número en distintos roles. La base verifica unicidad dentro de cada tabla de perfiles. La comprobación entre perfiles y la identificación de tutores compartidos siguen pendientes de acuerdo. [Modelo relacional](modelo_relacional/modelo_relacional.txt) · [Tablas y restricciones](sql_implementacion_proyecto/oficial_crear_tables.sql)
 
-- Se hicieron obligatorias referencias como la escuela de un curso, el alumno y la asignatura de una nota y el proyecto de una actividad.
-- Se añadió un CHECK para que un contrato laboral con fecha de fin termine en o después de su fecha de inicio.
-- Se añadieron restricciones de unicidad para vínculos como la pareja de asignatura y trabajador. Esto evita que se repita la misma asociación con identificadores de fila distintos.
-- Los vínculos que admiten diferentes tipos de misión conservan el `CHECK` que exige elegir exactamente una misión.
-- El grupo ya había vinculado cada actividad directamente a su proyecto. La revisión mantuvo esa relación y sincronizó las referencias del modelo y los escenarios.
+## 3. Escenarios y pruebas
 
-## Consultas y procedimientos
+| Antes | Ahora | Por qué |
+| --- | --- | --- |
+| RN02 comprobaba principalmente altas de contratos. | Se añadió un subcaso que adelanta el inicio del contrato vigente de Mamadou al 31/12/2025. El cambio se rechaza porque esa fecha coincide con el último día del contrato anterior. | Verifica que la regla se aplica también al editar. Sigue siendo el escenario RN02. |
+| La batería de tablas tenía tres operaciones válidas y dieciocho rechazos previstos. | V04 admite el mismo título en otra escuela e I19 rechaza repetirlo en la misma. | Se prueban las dos caras de la nueva clave alternativa. |
+| La memoria daba resultados resumidos y la relación con los objetivos no era evidente. | La memoria recoge los datos de entrada de RC01–RC10, los diez subcasos RN y una matriz que los relaciona con requisitos, modelo y perfiles. | Facilita repetir las comprobaciones y defender qué se ha verificado. |
 
-| Cambio | Qué permite comprobar |
+### ¿Hay un escenario por cada requisito general?
+
+Hay **10 escenarios de conducta**, uno por cada RC, y **3 escenarios de reglas de negocio**, uno por cada RN. Los requisitos generales son objetivos amplios y su cobertura se demuestra con esos escenarios. Actualmente no existen cinco escenarios adicionales numerados como RG.
+
+| Objetivo | Escenarios que aportan evidencia |
 | --- | --- |
-| Vigencia de contratos | La fecha de inicio evita mostrar un contrato futuro como vigente. La fecha de fin permite distinguir un contrato cerrado. |
-| Cambio de padrino | El contrato anterior se cierra con la fecha indicada para la operación. El nuevo conserva su propia fecha de inicio y los contratos cerrados quedan en el historial. |
-| Balances e impagos | Se usa el importe asignado a cada niño. Los impagos se consultan por mes y excluyen apadrinamientos cerrados antes de dicho mes. El gasto de nóminas se muestra por misión concreta. |
-| Nóminas | RC10 compara lo abonado con el contrato vigente el día del pago. En la muestra se detectan 30 € de diferencia en la nómina de noviembre. |
-| Notas y financiación | Se distingue una media de cero de un expediente sin notas. La media de apadrinamiento usa las notas de ese programa y se amplió la precisión del porcentaje de financiación. |
-| Avisos de fin de apadrinamiento | Se puede consultar el cierre previsto a partir de una fecha de referencia y un número de días. El aviso se genera al llamar al procedimiento. |
+| RG01 · Pagos y gastos | RC01, RC03 y RC07 |
+| RG02 · Apadrinamientos | RC03, RC07 y RN02 |
+| RG03 · Becas y continuidad | RC05, RC08 y RN01 |
+| RG04 · Seguimiento académico | RC04 y RC05 |
+| RG05 · Crecimiento y gestión de la asociación | RC01, RC02 y RC10 |
 
-## Reglas de negocio y permisos
+Si la rúbrica exige un caso con identificador propio para cada RG, esos cinco casos aún tendrían que prepararse. [Escenarios](escenarios/) · [Batería de tablas](sql_implementacion_proyecto/comprobacion_crear_tables.sql)
 
-| Regla | Operaciones que comprueba |
-| --- | --- |
-| **RN01 · Edad de apadrinamiento** | Alta, reactivación y cambios de fecha de nacimiento que puedan dejar activo un apadrinamiento al alcanzar el límite de edad. |
-| **RN02 · Contratos solapados** | Altas y cambios de fechas que dejen dos contratos del mismo apadrinado vigentes a la vez. También se comprueban intervalos futuros. |
-| **RN03 · Ayudas y roles incompatibles** | Tanto iniciar una ayuda cuando existe un rol incompatible como adquirir ese rol cuando la ayuda ya está activa. |
+## 4. Memoria y comprobación final
 
-Se corrigió la activación del rol en MariaDB. La cuenta genérica consulta las vistas públicas. La cuenta identificada accede a sus propios expedientes y pagos. Se limitaron las lecturas de datos bancarios en los perfiles que solo necesitan información de contacto.
+**Antes.** La memoria resumía las explicaciones, los datos de prueba y la comprobación de accesos. La raíz incluía varios informes internos y una lista de tareas.
 
-## Pruebas y documentación
+**Ahora.** La memoria en Word y PDF desarrolla las explicaciones del grupo, mantiene las tablas relacionales, incluye requisitos no funcionales comprobables y documenta las cuentas y privilegios del script de usuarios. Este informe reúne en un solo archivo los cambios recientes para el grupo. La memoria y el README presentan la información de entrega.
 
-La revisión se ejecutó en una instancia independiente de **MariaDB 13.0.2**.
-
-| Comprobación | Resultado |
-| --- | --- |
-| Vistas | **18** consultadas correctamente. |
-| Escenarios de conducta | **10** ejecutados dos veces con resultados idénticos. |
-| Casos de reglas de negocio | **9** con el resultado esperado. |
-| Restricciones de tablas | **3** operaciones válidas y **18** rechazos esperados. |
-
-Las pruebas de negocio comprueban qué regla genera cada rechazo. RC01 reutiliza la vista de misiones y las consultas históricas pasan una fecha de referencia. También se comprobó la reversión de altas incompletas y el acceso con cuentas de prueba de distintos perfiles.
-
-Se actualizaron el [orden de ejecución](sql_implementacion_proyecto/explicacion_como_funciona.txt), el [modelo relacional](modelo_relacional/modelo_relacional.txt), los [modelos conceptuales](modelo_conceptual/) y las [descripciones de los escenarios](escenarios/desc_casos_prueba_P1.txt). El [informe técnico de revisión](REVISION_PROYECTO.md) recoge los archivos afectados y la correspondencia con los temas 9 a 12 y las prácticas de `BD`.
-
-## Decisiones para cerrar en grupo
-
-- **Avisos.** Decidir si basta con consultarlos o si deben ejecutarse periódicamente y enviarse por algún canal.
-- **Proyectos compartidos.** El balance global cuenta cada aporte y actividad una sola vez. Si un proyecto está vinculado a varias misiones, el balance de cada misión incluye el importe íntegro del proyecto. Si se necesita un desglose que cuadre al sumar las misiones, hay que definir cómo repartir esos importes.
-- **Ficha de persona.** El diagrama indica cobertura completa y el SQL permite crear primero `Persona` y añadir su rol o subclase en un paso posterior. Queda por decidir en qué momento debe exigirse esa relación.
+**Pruebas realizadas.** En MariaDB 13.0.2 se consultaron las **18 vistas**, se reprodujeron los **10 escenarios de conducta**, pasaron los **10 subcasos RN** y se obtuvieron los **19 rechazos previstos** de la batería. Se autenticaron las **8 cuentas de demostración** y pasaron **11 comprobaciones de permisos**. [Memoria en PDF](Memoria_Atachiarare.pdf) · [Memoria editable](Memoria_Atachiarare.docx)

@@ -502,6 +502,19 @@ BEGIN
         IF(v_error AND v_msg LIKE 'RN03:%', 'OK', 'FALLO'), v_msg
     );
 
+    -- Al editar el contrato abierto, no puede invadir el historial anterior.
+    SET v_error = FALSE;
+    SET v_msg = 'Operación ejecutada sin errores.';
+    START TRANSACTION;
+        UPDATE ContratoPadrino SET fecha_inicio = '2025-12-31'
+        WHERE OID_A = 55 AND fecha_inicio = '2026-01-01' AND fecha_fin IS NULL;
+    ROLLBACK;
+    INSERT INTO TMP_Resultados_RN VALUES (
+        'RN02 - Edición de un contrato con solapamiento',
+        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
+        IF(v_error AND v_msg LIKE 'RN02:%', 'OK', 'FALLO'), v_msg
+    );
+
     SELECT * FROM TMP_Resultados_RN;
     DROP TEMPORARY TABLE IF EXISTS TMP_Resultados_RN;
 END //

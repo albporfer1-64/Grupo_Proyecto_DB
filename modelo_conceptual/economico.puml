@@ -3,46 +3,46 @@ hide methods
 skinparam classAttributeIconSize 0
 
 class Proyecto{
-    titulo VARCHAR
-    contenido VARCHAR
-    capitalEstimado INT
-    fechaInicio DATE
-    fechaFinal DATE
+    titulo {único}
+    contenido
+    capitalEstimado
+    fechaInicio
+    fechaFinal
 }
 
 class ActividadProyecto{
-    titulo VARCHAR
-    descripcion VARCHAR
-    coste INT
-    fechaInicio DATE
-    fechaFinal DATE
+    titulo {único}
+    descripcion
+    coste
+    fechaInicio
+    fechaFinal
 }
 
 class Mision{
-    titulo VARCHAR
-    localidad VARCHAR
-    descripcion VARCHAR
+    titulo
+    localidad
+    descripcion
 }
 
-class "Escuela de oficios" as EscuelaDeOficios{
-    
-}
+class "Escuela de oficios" as EscuelaDeOficios
 
-class Becados{
-}
+class Becados
 
 
-class Apadrinamiento{
-}
+class Apadrinamiento
 
 'Lo que viene a continuacion es para la estetica del diagrama:
 EscuelaDeOficios -[hidden]right- Becados
 Becados -[hidden]right- Apadrinamiento
 
 Mision "*"--"*" Proyecto
-Mision "1"--"*" SueldoPagado
+EscuelaDeOficios "0..1"--"0..*" SueldoPagado
+Apadrinamiento "0..1"--"0..*" SueldoPagado
+note bottom of SueldoPagado : Exactamente una de las dos misiones {xor}
 SueldoPagado "*"--"1" Trabajador
-Mision "1"-up-"*" ContratoTrabajador
+EscuelaDeOficios "0..1"--"0..*" ContratoTrabajador
+Apadrinamiento "0..1"--"0..*" ContratoTrabajador
+note bottom of ContratoTrabajador : Exactamente una de las dos misiones {xor}
 ContratoTrabajador "*"--"1" Trabajador
 Proyecto "1" *-- "0..*" ActividadProyecto
 
@@ -52,22 +52,21 @@ Mision <|-- Becados
 Mision <|-- Apadrinamiento
 
 'Restricción de cobertura:
-note on link : {completa, disjunta}
+note top of Mision : Tipos de misión {completa, disjunta}
 
-class Apadrinado{
-}
+class Apadrinado
 
 
 class Aportacion_B{
-    cantidad INT
-    fecha DATE
+    cantidad
+    fecha
 }
 
 class AccionesMarketing {
-    hora TIME
-    fecha DATE
-    contenido VARCHAR
-    metodoComunicacion VARCHAR
+    hora
+    fecha
+    contenido
+    metodoComunicacion
     valoracion_E
 }
 
@@ -80,65 +79,63 @@ enum valoracion_E{
 }
 
 class Benefactor{ 
-    numCuenta INT
+    cuentaBancaria {única}
 }
 
-class Empleado{
-}
+class Empleado
 
-class Trabajador{
-}
+class Trabajador
 
 class ContratoTrabajador{
-    sueldo INT
-    fechaInicio DATE
-    fechaFinal DATE
+    sueldo
+    fechaInicio
+    fechaFinal
 }
 
 class Pago{
-    cantidad INT
-    fecha DATE
+    cantidad
+    fecha
 }
 
 class TienePago{
-    importe DECIMAL
+    importe
 }
 
 class ContratoPadrino{
-    aportacion INT
-    fechaInicio DATE
-    fechaFinal DATE
+    aportacion
+    fechaInicio
+    fechaFinal
 }
 
 class SueldoPagado{
-    cantidad INT
-    fecha DATE
+    cantidad
+    fecha
 }
 
 
-Apadrinamiento "1"--"*" Apadrinado
 Benefactor "1"--"*" Pago
 Pago "*"--"*" Apadrinado
 (Pago, Apadrinado) .. TienePago
 Benefactor "1"--"*" ContratoPadrino
 Apadrinado "1"--"*" ContratoPadrino
-Benefactor "*"--"*" Proyecto
+Benefactor "1"--"0..*" Aportacion_B
+Proyecto "1"--"0..*" Aportacion_B
 
-Empleado "*"--"*"Benefactor
+Empleado "1"--"0..*" AccionesMarketing
+Benefactor "1"--"0..*" AccionesMarketing
 
 
-(Empleado, Benefactor) .. AccionesMarketing
-(Benefactor, Proyecto) .. Aportacion_B
+
 
 
 'Regla de negocio 01:
-note "RN01\n La misión de \n apadrinamiento acaba a los 18 años, \n después, el joven puede elegir entre \n ser becado o no." as RN01
-RN01 .. Mision
+note "RN01\nEl apadrinamiento finaliza al cumplir 18 años.\nDespués, la persona puede optar al programa de\nbecas." as RN01
 RN01 .. Apadrinado
+note top of Apadrinado : Su misión se muestra en Enseñanza.
 
 'Regla de negocio 02:
-note "RN02\n No puede haber \n más de un contrato vigente entre \n distintos benefactores con \n un apadrinado." as RN02
-RN02 .. Benefactor
+note "RN02\nUn apadrinado puede tener varios contratos\nhistóricos. Los periodos de sus contratos no\npueden solaparse, incluso con el mismo\nbenefactor." as RN02
+RN02 .. ContratoPadrino
 RN02 .. Apadrinado
 
 

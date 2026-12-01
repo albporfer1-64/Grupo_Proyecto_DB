@@ -23,6 +23,13 @@ INSERT INTO TienePago (OID, OID_Pa, OID_A, importe)
 VALUES (9905, 9904, 9, 30), (9906, 9904, 37, 25);
 SELECT SUM(importe) AS Total_Distribuido FROM TienePago WHERE OID_Pa = 9904;
 
+SELECT 'V04 - Mismo título de curso en una escuela distinta' AS Prueba;
+INSERT INTO Curso (OID, Titulo, escuelaOficio)
+SELECT 9997, Titulo, 104 FROM Curso WHERE OID = 201;
+SELECT COUNT(*) AS Escuelas_Con_El_Mismo_Titulo
+FROM Curso
+WHERE Titulo = (SELECT Titulo FROM Curso WHERE OID = 201) AND escuelaOficio IN (101, 104);
+
 -- PRUEBAS INVÁLIDAS. Los errores se indican según MariaDB.
 SELECT 'I01 - Clave primaria duplicada: 1062' AS Prueba;
 INSERT INTO Persona (OID, nombre, apellidos) VALUES (9901, 'Clave', 'Duplicada');
@@ -87,6 +94,10 @@ UPDATE Pago SET cantidad = 54 WHERE OID = 9904;
 SELECT 'I18 - Contrato laboral con fin anterior al inicio: 4025' AS Prueba;
 INSERT INTO ContratoTrabajador (OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID_EO, OID_AM)
 VALUES (9996, 100.00, '2026-12-01', '2026-11-01', 1, 101, NULL);
+
+SELECT 'I19 - Mismo título de curso dentro de la misma escuela: 1062' AS Prueba;
+INSERT INTO Curso (OID, Titulo, escuelaOficio)
+SELECT 9998, Titulo, escuelaOficio FROM Curso WHERE OID = 201;
 
 ROLLBACK;
 SET SESSION sql_mode = @modo_anterior;

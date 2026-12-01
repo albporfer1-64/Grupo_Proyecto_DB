@@ -20,11 +20,12 @@ Nivel 2:
 
     Curso:
         Curso(OID, Titulo, escuelaOficio) 
-            PK(OID), FK(escuelaOficio)/Escuela_Oficios
+            PK(OID), AK(escuelaOficio, Titulo), FK(escuelaOficio)/Escuela_Oficios
+            Título único dentro de la escuela. Puede coincidir con el de otra escuela.
 
     Estudiante_B:
         Estudiante_B(OID, Correo, Telefono, QueEstudia, Destino, fecha_inicio, fecha_fin, becado)
-            PK(OID), AK(Correo), AK(Telefono), FK(becado)/Becados FK(OID)/Persona
+            PK(OID), AK(Correo), AK(Telefono), FK(becado)/Becados, FK(OID)/Persona
 
     Apadrinado:
         Apadrinado(OID, fechaFinApadrinado, localidad, nombreTutor, telefonoTutor, emailTutor, OID_AM)
@@ -84,12 +85,15 @@ Nivel 5:
         ContratoTrabajador(OID, sueldo, fecha_inicio, fecha_fin, OID_T, OID_EO, OID_AM)
             PK(OID), FK(OID_T)/Trabajador, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento             
     
+        OID_T es obligatorio. Exactamente uno de OID_EO y OID_AM tiene valor.
         Si fecha_fin tiene valor, debe ser igual o posterior a fecha_inicio.
 
     SueldoPagado:
         SueldoPagado(OID, cantidad, fecha, OID_T, OID_EO, OID_AM)
 	        PK(OID), FK(OID_T)/Trabajador, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento
     
+        OID_T es obligatorio. Exactamente uno de OID_EO y OID_AM tiene valor.
+
     Proyecto:
         Proyecto(OID, titulo, contenido, capitalEstimado, fecha_inicio, fecha_fin)
             PK(OID), AK(titulo)
@@ -97,6 +101,7 @@ Nivel 5:
     ContieneAProyecto:
         ContieneAProyecto(OID, OID_P,  OID_EO, OID_B, OID_AM) 
             PK(OID), FK(OID_P)/Proyecto, FK(OID_EO)/Escuela_Oficios, FK(OID_AM)/Apadrinamiento, FK(OID_B)/Becados
+            Unicidad por tipo: (OID_P, OID_EO), (OID_P, OID_B) y (OID_P, OID_AM) cuando la FK correspondiente tiene valor.
             Un vínculo por pareja proyecto–misión. Exactamente uno de OID_EO, OID_B y OID_AM tiene valor.
 
     ActividadProyecto: 
@@ -120,8 +125,26 @@ Nivel 5:
         ContratoPadrino(OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
             PK(OID), FK(OID_Be)/Benefactor, FK(OID_A)/Apadrinado
     
+        RN02: Un apadrinado puede tener varios contratos históricos. Los periodos de sus contratos no pueden solaparse, incluso con el mismo benefactor.
+
     AccionesMarketing:
         AccionesMarketing(OID, hora, fecha, contenido, metodoComunicacion, valoracion_E, OID_E, OID_Be)
             PK(OID), FK(OID_Be)/Benefactor, FK(OID_E)/Empleado                                                      
         
 
+
+Restricciones de dominio y participación
+    Las PK son obligatorias. También lo son las FK de docencia, notas, pertenencia a misión, actividad a proyecto,
+    pagos y sus asignaciones, contratos de apadrinamiento, aportaciones y acciones de marketing.
+    Las FK de los arcos exclusivos son opcionales por separado y obligatorias en conjunto mediante la regla de exactamente una.
+    NotaOficios y NotaApadrinado: nota obligatoria entre 0 y 10. Cada fila es una calificación con OID propio.
+    TrabajaEnOficios y TrabajaEnApadrinado: cada fila exige trabajador y asignatura. Una asignatura puede quedar sin docente.
+    Benefactor.individuo: indicador de persona a título individual frente a entidad.
+    AccionesMarketing.valoracion_E: MUY_MAL, MAL, NORMAL, BIEN, MUY_BIEN.
+    ActividadProyecto: cada actividad depende de un proyecto. RI19 exige título único global, independiente de esa dependencia.
+    Estudiante_B: OID es la PK simple y también FK a Persona. becado es la FK separada a la misión Becados.
+    ContieneAAsignatura.OID_CA conserva el nombre histórico del identificador. La pareja curso–asignatura es clave alternativa.
+    Los teléfonos y las cuentas se representan como identificadores textuales para conservar ceros y prefijos.
+
+    Las FK impiden borrar o cambiar la clave referenciada mientras tenga dependencias (ON DELETE RESTRICT y ON UPDATE RESTRICT).
+    Un teléfono de contacto identifica a una sola persona. La misma persona puede conservarlo en varios roles. La unicidad implementada se comprueba dentro de cada perfil; el control entre perfiles y la identificación de tutores quedan pendientes de validación.

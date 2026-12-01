@@ -18,7 +18,13 @@ El menor `Mamadou Kone` tuvo un `ContratoPadrino` histórico ya finalizado el `2
 
 ## Escenario RN03: Exclusividad de rol para personas que reciben ayuda económica activa
 **Descripción:**
-Se validan los dos supuestos de la regla RN03, que impide que cualquier persona que reciba ayuda económica activa (`Apadrinado`, `Estudiante_O` o `Estudiante_B` sin fecha de fin) pertenezca simultáneamente a otra subclase de `Persona`. En el caso válido, `Laura Gómez` pertenece a la vez a `Empleado` y `Benefactor`, lo cual está permitido porque la jerarquía de `Persona` es solapada y ninguno de esos roles implica recibir ayuda económica. En el caso inválido, `Komla Tossou`, quien recibe ayuda activa como `Estudiante_O` (`fecha_fin = NULL`), intenta darse de alta simultáneamente como `Trabajador` y como `Estudiante_B`; el sistema rechaza ambas asignaciones mientras su ayuda económica permanezca activa.
+Una ayuda activa (apadrinamiento, Oficios o beca) impide otra ayuda activa y los roles de trabajador, empleado o benefactor. Sin ayuda activa esos roles pueden coexistir. En el caso válido, `Laura Gómez` pertenece a la vez a `Empleado` y `Benefactor`, lo cual está permitido porque la jerarquía de `Persona` es solapada y ninguno de esos roles implica recibir ayuda económica. En el caso inválido, `Komla Tossou`, quien recibe ayuda activa como `Estudiante_O` (`fecha_fin = NULL`), intenta darse de alta simultáneamente como `Trabajador` y como `Estudiante_B`; el sistema rechaza ambas asignaciones mientras su ayuda económica permanezca activa.
 **Requisitos validados:** RN03, RI01
 **Clases implicadas:** Persona, Empleado, Benefactor, Estudiante_O, Trabajador, Estudiante_B.
 **Tablas relacionales implicadas:** Persona, Empleado, Benefactor, Estudiante_O, Trabajador, Estudiante_B, Apadrinado.
+
+Casos adicionales ejecutados
+- RN01: se intenta reactivar el apadrinamiento 53 poniendo a nula su fecha de fin. Se rechaza porque Amina ya cumplió 18 años.
+- RN02: se intenta añadir a Mamadou (55) el contrato 1698 entre 01/01/2027 y 01/02/2027. Se rechaza porque el contrato abierto desde 01/01/2026 cubre ese periodo. La regla también se aplica si el benefactor coincide.
+- RN03: Laura (50), ya empleada, intenta registrarse en Oficios con inicio 01/11/2026 y sin fecha de fin. Se rechaza el alta porque una ayuda activa es incompatible con el rol de empleada.
+- RN02: se cambia el inicio del contrato vigente de Mamadou (55) al 31/12/2025. Se rechaza porque esa fecha coincide con el último día del contrato anterior.

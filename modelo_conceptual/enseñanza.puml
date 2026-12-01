@@ -4,21 +4,17 @@ skinparam classAttributeIconSize 0
 
 
 class Mision{
-    titulo VARCHAR
-    localidad VARCHAR
-    descripcion VARCHAR
+    titulo
+    localidad
+    descripcion
 }
 
-class "Escuela de oficios" as EscuelaDeOficios{
-    
-}
+class "Escuela de oficios" as EscuelaDeOficios
 
-class Becados{
-}
+class Becados
 
 
-class Apadrinamiento{
-}
+class Apadrinamiento
 
 'Lo que viene a continuacion es para la estetica del diagrama:
 EscuelaDeOficios -[hidden]right- Becados
@@ -31,58 +27,53 @@ Mision <|-- Becados
 Mision <|-- Apadrinamiento
 
 'Restricción de cobertura:
-note on link : {completa, disjunta}
+note top of Mision : Tipos de misión {completa, disjunta}
 
-class Apadrinado{
-}
+class Apadrinado
 
-class Estudiante_O{
-}
+class Estudiante_O
 
-class Estudiante_B{
-}
+class Estudiante_B
 
 class Curso {
-    titulo
+    titulo {único por escuela}
 }
 
-class Trabajador{
-}
+class Trabajador
 
 
 class AsignaturaApadrinado{
-    titulo VARCHAR
+    titulo
 }
 
 class NotaApadrinado{
-    nota INT 
+    nota {0 a 10}
 }
 
 class AsignaturaOficios{
-    titulo VARCHAR
+    titulo
 }
 class NotaOficios{
-    nota INT 
+    nota {0 a 10}
 }
 
-Trabajador "1..*"--"*" AsignaturaOficios
+Trabajador "0..*"--"0..*" AsignaturaOficios
 Estudiante_O "*"-right-"1" EscuelaDeOficios
-Estudiante_O "*"--"*" AsignaturaOficios
-Curso "*"--"*" AsignaturaOficios
-Trabajador "1..*"--"*" AsignaturaApadrinado
-Apadrinado "*"--"*" AsignaturaApadrinado
+Curso "0..*"--"0..*" AsignaturaOficios : contiene
+Trabajador "0..*"--"0..*" AsignaturaApadrinado
 
 Apadrinamiento "1"--"*" Apadrinado
 
 EscuelaDeOficios "1"--"*" Curso
 Becados "1"--"*" Estudiante_B
 
-(AsignaturaOficios, Estudiante_O) .. NotaOficios
-(AsignaturaApadrinado, Apadrinado) .. NotaApadrinado
+Estudiante_O "1"--"0..*" NotaOficios
+AsignaturaOficios "1"--"0..*" NotaOficios
+Apadrinado "1"--"0..*" NotaApadrinado
+AsignaturaApadrinado "1"--"0..*" NotaApadrinado
 
 'Regla de negocio 01:
-note "RN01\n La misión de \n apadrinamiento acaba a los 18 años, \n después, el joven puede elegir entre \n ser becado o no." as RN01
-RN01 .. Mision
+note "RN01\nEl apadrinamiento finaliza al cumplir 18 años.\nDespués, la persona puede optar al programa de\nbecas." as RN01
 RN01 .. Apadrinado
 
 
