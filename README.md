@@ -151,7 +151,7 @@ Para comprobar la separación de datos, abre una conexión con cada cuenta de be
 | [Modelo relacional](modelo_relacional/modelo_relacional.txt) | Relaciones, claves y restricciones. |
 | [Escenarios](escenarios/) | Descripciones y diagramas de los casos RC01–RC10 y RN01–RN03. |
 | [Implementación SQL](sql_implementacion_proyecto/) | Instalación, datos de prueba, rutinas, vistas, cuentas y comprobaciones. |
-| [Memoria del proyecto](Memoria_Atachiarare.docx) | Documento editable con requisitos, modelo, implementación y pruebas. |
+| [Memoria del proyecto en PDF](Memoria_Atachiarare.pdf) | Requisitos, modelo, implementación y pruebas. [Versión editable en Word](Memoria_Atachiarare.docx). |
 | [Cambios para el grupo](CAMBIOS_PARA_EL_GRUPO.md) | Cambios explicados con ejemplos y decisiones pendientes. |
 | [Informe técnico](REVISION_PROYECTO.md) | Revisión por archivo, pruebas ejecutadas y relación con el temario. |
 
