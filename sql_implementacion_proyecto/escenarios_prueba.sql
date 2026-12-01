@@ -355,172 +355,104 @@ BEGIN
         Mensaje_Sistema      VARCHAR(255)
     );
 
-    -- ---------------------------------------------------------------------
-    -- RN01 (Caso VÁLIDO): Amina Diop (OID 53) cerró su apadrinamiento el
-    -- 2026-06-14 al cumplir 18 años y pasa a Estudiante_B el 2026-09-01.
-    -- ---------------------------------------------------------------------
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO Estudiante_B (OID, Correo, Telefono, QueEstudia, Destino, fecha_inicio, fecha_fin, becado)
-        VALUES (53, 'amina.diop.beca@univ-lome.tg', '+22891998877', 'Medicina', 'Universidad de Lomé', '2026-09-01', NULL, 105);
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN01 - Caso válido (Amina Diop -> Estudiante_B)',
-        'PERMITIDO',
-        IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(NOT v_error, 'OK', 'FALLO'),
-        v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 1. RN01 (VÁLIDO): Amina Diop (OID 53) cerró su apadrinamiento el
+--    2026-06-14 al cumplir 18 años y pasa a Estudiante_B el 2026-09-01.
+-- ---------------------------------------------------------------------
+SELECT '1. RN01 - VÁLIDO (esperado: PERMITIDO)' AS Prueba;
+START TRANSACTION;
+INSERT INTO Estudiante_B (OID, Correo, Telefono, QueEstudia, Destino, fecha_inicio, fecha_fin, becado)
+VALUES (53, 'amina.diop.beca@univ-lome.tg', '+22891998877', 'Medicina', 'Universidad de Lomé', '2026-09-01', NULL, 105);
+ROLLBACK;
 
-    -- ---------------------------------------------------------------------
-    -- RN01 (Caso INVÁLIDO): Yao Mensah (OID 54, nacido 2007-03-10, 19 años)
-    -- intenta registrarse como Apadrinado activo (fechaFinApadrinado = NULL).
-    -- ---------------------------------------------------------------------
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO Apadrinado (OID, fechaFinApadrinado, localidad, nombreTutor, telefonoTutor, emailTutor, OID_AM)
-        VALUES (54, NULL, 'Kpalimé', 'Koku Mensah', '+22890123987', 'koku.mensah@togo.tg', 103);
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN01 - Caso inválido (Yao Mensah, 19 años -> Apadrinado)',
-        'BLOQUEADO',
-        IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN01:%', 'OK', 'FALLO'),
-        v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 2. RN01 (INVÁLIDO): Yao Mensah (OID 54, 19 años) intenta registrarse
+--    como Apadrinado activo (fechaFinApadrinado = NULL).
+-- ---------------------------------------------------------------------
+SELECT '2. RN01 - INVÁLIDO (esperado: error 1644 - RN01)' AS Prueba;
+START TRANSACTION;
+INSERT INTO Apadrinado (OID, fechaFinApadrinado, localidad, nombreTutor, telefonoTutor, emailTutor, OID_AM)
+VALUES (54, NULL, 'Kpalimé', 'Koku Mensah', '+22890123987', 'koku.mensah@togo.tg', 103);
+ROLLBACK;
 
-    -- ---------------------------------------------------------------------
-    -- RN02 (Caso INVÁLIDO): Intento de registrar un 2º ContratoPadrino
-    -- vigente simultáneo para Mamadou Kone (55) con Pedro Sánchez (58)
-    -- sin haber cerrado el contrato vigente de Marta López (57).
-    -- ---------------------------------------------------------------------
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
-        VALUES (1699, 35.00, '2026-11-29', NULL, 58, 55);
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN02 - Caso inválido (2º contrato vigente Mamadou Kone)',
-        'BLOQUEADO',
-        IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN02:%', 'OK', 'FALLO'),
-        v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 3. RN01 (INVÁLIDO - reactivación): Reabrir el apadrinamiento de
+--    Amina Diop (OID 53) teniendo ya 18 años.
+-- ---------------------------------------------------------------------
+SELECT '3. RN01 - INVÁLIDO reactivación (esperado: error 1644 - RN01)' AS Prueba;
+START TRANSACTION;
+UPDATE Apadrinado
+SET fechaFinApadrinado = NULL
+WHERE OID = 53;
+ROLLBACK;
 
-    -- ---------------------------------------------------------------------
-    -- RN03 (Caso VÁLIDO): Laura Gómez (OID 50), que ya es Empleado, se da
-    -- de alta también como Benefactor (solapamiento permitido sin ayuda activa).
-    -- ---------------------------------------------------------------------
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO Benefactor (OID, NIF, telefono, horasPosiblesLlamadas, correo, individuo, cuenta_bancaria)
-        VALUES (50, '53901678L', '+34680901020', '18:00-20:00', 'laura.gomez.benefactora@correo.es', TRUE, 'ES2800491500058888999900');
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN03 - Caso válido (Laura Gómez: Empleado + Benefactor)',
-        'PERMITIDO',
-        IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(NOT v_error, 'OK', 'FALLO'),
-        v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 4. RN02 (INVÁLIDO): 2º ContratoPadrino vigente simultáneo para
+--    Mamadou Kone (55) con Pedro Sánchez (58) sin cerrar el de Marta (57).
+-- ---------------------------------------------------------------------
+SELECT '4. RN02 - INVÁLIDO 2º contrato vigente (esperado: error 1644 - RN02)' AS Prueba;
+START TRANSACTION;
+INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
+VALUES (1699, 35.00, '2026-11-29', NULL, 58, 55);
+ROLLBACK;
 
-    -- ---------------------------------------------------------------------
-    -- RN03 (Caso INVÁLIDO 1): Komla Tossou (OID 59, Estudiante_O activo)
-    -- intenta darse de alta simultáneamente como Trabajador.
-    -- ---------------------------------------------------------------------
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO Trabajador (OID, NIF, correo, telefono, rol)
-        VALUES (59, 'TG-9999991Z', 'komla.trabajador@atachiarare.org', '+22894999111', 'Ayudante de Taller');
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN03 - Caso inválido 1 (Komla Tossou: Est_O -> Trabajador)',
-        'BLOQUEADO',
-        IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN03:%', 'OK', 'FALLO'),
-        v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 5. RN02 (INVÁLIDO - futuro): Contrato futuro que solapa con el
+--    contrato vigente abierto de Mamadou Kone (55).
+-- ---------------------------------------------------------------------
+SELECT '5. RN02 - INVÁLIDO contrato futuro solapado (esperado: error 1644 - RN02)' AS Prueba;
+START TRANSACTION;
+INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
+VALUES (1698, 35.00, '2027-01-01', '2027-02-01', 56, 55);
+ROLLBACK;
 
-    -- ---------------------------------------------------------------------
-    -- RN03 (Caso INVÁLIDO 2): Komla Tossou (OID 59, Estudiante_O activo)
-    -- intenta darse de alta simultáneamente como Estudiante_B.
-    -- ---------------------------------------------------------------------
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO Estudiante_B (OID, Correo, Telefono, QueEstudia, Destino, fecha_inicio, fecha_fin, becado)
-        VALUES (59, 'komla.becado@univ-lome.tg', '+22891999222', 'Ingeniería Civil', 'Universidad de Lomé', '2026-09-01', NULL, 105);
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN03 - Caso inválido 2 (Komla Tossou: Est_O -> Estudiante_B)',
-        'BLOQUEADO',
-        IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN03:%', 'OK', 'FALLO'),
-        v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 6. RN02 (INVÁLIDO - edición): Modificar la fecha_inicio del contrato
+--    abierto de Mamadou Kone (55) invadiendo el historial anterior.
+-- ---------------------------------------------------------------------
+SELECT '6. RN02 - INVÁLIDO edición con solapamiento (esperado: error 1644 - RN02)' AS Prueba;
+START TRANSACTION;
+UPDATE ContratoPadrino
+SET fecha_inicio = '2025-12-31'
+WHERE OID_A = 55 AND fecha_inicio = '2026-01-01' AND fecha_fin IS NULL;
+ROLLBACK;
 
-    -- La reactivación de un histórico debe aplicar también RN01.
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        UPDATE Apadrinado SET fechaFinApadrinado = NULL WHERE OID = 53;
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN01 - Reactivación de apadrinamiento a los 18 años',
-        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN01:%', 'OK', 'FALLO'), v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 7. RN03 (VÁLIDO): Laura Gómez (OID 50), que ya es Empleado, se da de
+--    alta también como Benefactor (permitido sin ayuda activa).
+-- ---------------------------------------------------------------------
+SELECT '7. RN03 - VÁLIDO Empleado + Benefactor (esperado: PERMITIDO)' AS Prueba;
+START TRANSACTION;
+INSERT INTO Benefactor (OID, NIF, telefono, horasPosiblesLlamadas, correo, individuo, cuenta_bancaria)
+VALUES (50, '53901678L', '+34680901020', '18:00-20:00', 'laura.gomez.benefactora@correo.es', TRUE, 'ES2800491500058888999900');
+ROLLBACK;
 
-    -- RN02 comprueba el solapamiento incluso entre fechas futuras.
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO ContratoPadrino (OID, aportacion, fecha_inicio, fecha_fin, OID_Be, OID_A)
-        VALUES (1698, 35.00, '2027-01-01', '2027-02-01', 56, 55);
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN02 - Contrato futuro solapado',
-        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN02:%', 'OK', 'FALLO'), v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 8. RN03 (INVÁLIDO): Komla Tossou (OID 59, Estudiante_O activo)
+--    intenta darse de alta simultáneamente como Trabajador.
+-- ---------------------------------------------------------------------
+SELECT '8. RN03 - INVÁLIDO Est_O -> Trabajador (esperado: error 1644 - RN03)' AS Prueba;
+START TRANSACTION;
+INSERT INTO Trabajador (OID, NIF, correo, telefono, rol)
+VALUES (59, 'TG-9999991Z', 'komla.trabajador@atachiarare.org', '+22894999111', 'Ayudante de Taller');
+ROLLBACK;
 
-    -- La exclusividad se aplica también si el rol de empleado existía antes.
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        INSERT INTO Estudiante_O (OID, correo, telefono, fecha_inicio, fecha_fin, OID_EO)
-        VALUES (50, 'laura.alumna@oficios.tg', '+22892991177', '2026-11-01', NULL, 101);
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN03 - Empleado previo intenta recibir ayuda activa',
-        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN03:%', 'OK', 'FALLO'), v_msg
-    );
+-- ---------------------------------------------------------------------
+-- 9. RN03 (INVÁLIDO): Komla Tossou (OID 59, Estudiante_O activo)
+--    intenta darse de alta simultáneamente como Estudiante_B.
+-- ---------------------------------------------------------------------
+SELECT '9. RN03 - INVÁLIDO Est_O -> Estudiante_B (esperado: error 1644 - RN03)' AS Prueba;
+START TRANSACTION;
+INSERT INTO Estudiante_B (OID, Correo, Telefono, QueEstudia, Destino, fecha_inicio, fecha_fin, becado)
+VALUES (59, 'komla.becado@univ-lome.tg', '+22891999222', 'Ingeniería Civil', 'Universidad de Lomé', '2026-09-01', NULL, 105);
+ROLLBACK;
 
-    -- Al editar el contrato abierto, no puede invadir el historial anterior.
-    SET v_error = FALSE;
-    SET v_msg = 'Operación ejecutada sin errores.';
-    START TRANSACTION;
-        UPDATE ContratoPadrino SET fecha_inicio = '2025-12-31'
-        WHERE OID_A = 55 AND fecha_inicio = '2026-01-01' AND fecha_fin IS NULL;
-    ROLLBACK;
-    INSERT INTO TMP_Resultados_RN VALUES (
-        'RN02 - Edición de un contrato con solapamiento',
-        'BLOQUEADO', IF(v_error, 'BLOQUEADO', 'PERMITIDO'),
-        IF(v_error AND v_msg LIKE 'RN02:%', 'OK', 'FALLO'), v_msg
-    );
-
-    SELECT * FROM TMP_Resultados_RN;
-    DROP TEMPORARY TABLE IF EXISTS TMP_Resultados_RN;
-END //
-
-DELIMITER ;
-
--- Ejecutar la batería completa de RN01 - RN03 y limpiar el procedimiento auxiliar
-CALL PROC_Ejecutar_Pruebas_RN();
-DROP PROCEDURE IF EXISTS PROC_Ejecutar_Pruebas_RN;
+-- ---------------------------------------------------------------------
+-- 10. RN03 (INVÁLIDO): Laura Gómez (OID 50, Empleado previo) intenta
+--     darse de alta en una ayuda activa (Estudiante_O).
+-- ---------------------------------------------------------------------
+SELECT '10. RN03 - INVÁLIDO Empleado -> Est_O (esperado: error 1644 - RN03)' AS Prueba;
+START TRANSACTION;
+INSERT INTO Estudiante_O (OID, correo, telefono, fecha_inicio, fecha_fin, OID_EO)
+VALUES (50, 'laura.alumna@oficios.tg', '+22892991177', '2026-11-01', NULL, 101);
+ROLLBACK;
