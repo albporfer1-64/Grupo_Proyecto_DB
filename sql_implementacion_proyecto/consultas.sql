@@ -265,10 +265,7 @@ SELECT
     ao.OID AS ID_Asignatura,
     ao.titulo AS Asignatura,
     FUNC_Media_Asignatura(ao.OID, 'OFICIOS') AS Media_Alumnos_Actuales
-FROM (
-    SELECT DISTINCT OID_T, OID_AO
-    FROM TrabajaEnOficios
-) teo
+FROM TrabajaEnOficios teo
 JOIN Trabajador t ON teo.OID_T = t.OID
 JOIN Persona p ON t.OID = p.OID
 JOIN AsignaturaOficios ao ON teo.OID_AO = ao.OID
@@ -284,10 +281,7 @@ SELECT
     aa.OID AS ID_Asignatura,
     aa.titulo AS Asignatura,
     FUNC_Media_Asignatura(aa.OID, 'APADRINAMIENTO') AS Media_Alumnos_Actuales
-FROM (
-    SELECT DISTINCT OID_T, OID_AP
-    FROM TrabajaEnApadrinado
-) tap
+FROM TrabajaEnApadrinado tap
 JOIN Trabajador t ON tap.OID_T = t.OID
 JOIN Persona p ON t.OID = p.OID
 JOIN AsignaturaApadrinado aa ON tap.OID_AP = aa.OID
